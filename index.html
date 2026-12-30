@@ -16,56 +16,25 @@
             <h1>Containment Dispatch</h1>
           </div>
         </div>
-        <div class="stats">
+        <div class="stats" aria-label="Показатели объекта">
           <div class="stat"><span>Integrity</span><strong id="integrity">100%</strong></div>
           <div class="stat"><span>Бюджет</span><strong id="budget">1000</strong></div>
           <div class="stat"><span>Рейтинг</span><strong id="rating">0</strong></div>
-          <div class="stat"><span>Тик</span><strong id="tick">0</strong></div>
         </div>
-        <div class="header-actions">
-          <div class="controls">
-            <button id="toggle" class="primary" type="button">Запустить время</button>
-            <button id="step" type="button">Шаг +1 сек</button>
-            <button id="new-call" type="button">Добавить вызов</button>
-            <button id="repair" type="button">Ремонт · 150</button>
-          </div>
-          <div class="music-controls">
-            <button id="music-toggle" class="music-toggle" type="button">Музыка: выкл</button>
-            <label class="volume-control" for="music-volume">Громкость
-              <input id="music-volume" type="range" min="0" max="100" value="35">
-            </label>
-            <span id="music-status" class="music-status">8-bit ambient // OFF</span>
-          </div>
-        </div>
+        <div class="header-tag"><span class="live-dot"></span> LIVE // SITE-31</div>
       </header>
       <div id="message" class="message" role="status"></div>
-      <section class="guide-panel" aria-label="Как играть">
-        <div class="guide-copy">
-          <p class="eyebrow">БЫСТРЫЙ СТАРТ</p>
-          <h2 id="guide-title">Выберите вызов</h2>
-          <p id="guide-hint" aria-live="polite">Нажмите на карточку SCP слева или объект на карте. Можно использовать Enter или пробел.</p>
-        </div>
-        <ol class="guide-steps">
-          <li id="guide-step-call" class="active"><span>1</span> Вызов</li>
-          <li id="guide-step-procedure"><span>2</span> Регламент</li>
-          <li id="guide-step-team"><span>3</span> Отряд</li>
-        </ol>
-      </section>
       <main class="layout">
-        <section class="panel calls-panel dossier-panel">
-          <div class="panel-heading">
-            <h2><span class="step-number">1</span> Выберите вызов</h2>
-            <span id="incident-count" class="badge">Инциденты: 0</span>
-          </div>
-          <div id="calls" class="card-list call-list"></div>
-        </section>
         <section class="panel map-panel">
           <div class="panel-heading">
-            <h2>Карта объекта</h2>
+            <div>
+              <p class="eyebrow">TACTICAL OVERVIEW</p>
+              <h2>Карта объекта</h2>
+            </div>
             <span id="map-status" class="map-status">SITE-31 // ONLINE</span>
           </div>
           <div class="map-view">
-            <svg class="map-blueprint" viewBox="0 0 800 360" preserveAspectRatio="none" role="img" aria-label="Тактическая карта объекта Site-31">
+            <svg class="map-blueprint" viewBox="0 0 800 360" preserveAspectRatio="none" role="img" aria-label="Схема Site-31 с вольерами и казармой">
               <defs>
                 <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
                   <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#8de6d2" stroke-opacity=".18" stroke-width="1"/>
@@ -98,38 +67,65 @@
             </svg>
             <div id="map-objects" class="map-objects"></div>
           </div>
-          <div class="map-caption"><span>СЕКТОР 07 // ТАКТИЧЕСКИЙ РЕЖИМ</span><span id="map-incidents">0 инцидентов</span></div>
+          <div class="map-caption"><span>НАЖМИТЕ НА ОБЪЕКТ, ЧТОБЫ ОТКРЫТЬ ДОСЬЕ</span><span id="map-incidents">0 инцидентов</span></div>
           <div class="map-legend" aria-label="Обозначения статусов">
             <span><i class="legend-dot contained"></i>Содержится</span>
             <span><i class="legend-dot queued"></i>В очереди</span>
             <span><i class="legend-dot assigned"></i>Отряд выехал</span>
             <span><i class="legend-dot incident"></i>Инцидент</span>
           </div>
-          <div id="map-info" class="map-info dossier-inset"></div>
-          <div id="call-detail" class="call-detail dossier-inset"></div>
         </section>
-        <details id="knowledge-panel" class="panel knowledge-panel dossier-panel">
-          <summary class="panel-heading">
-            <h2>Справочник SCP</h2>
-            <span class="badge">Открыть / закрыть</span>
-          </summary>
-          <div id="knowledge" class="knowledge-grid"></div>
-        </details>
+        <aside class="panel calls-panel dossier-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">INCOMING SIGNALS</p>
+              <h2>Активные вызовы</h2>
+            </div>
+            <span id="incident-count" class="badge">Инциденты: 0</span>
+          </div>
+          <div id="calls" class="card-list call-list"></div>
+        </aside>
         <section class="panel teams-panel">
           <div class="panel-heading">
-            <h2><span class="step-number">3</span> Назначьте отряд</h2>
-            <span id="teams-note" class="panel-note">Сначала выберите вызов</span>
+            <div>
+              <p class="eyebrow">PERSONNEL // BARRACKS</p>
+              <h2>Отряды Site-31</h2>
+            </div>
+            <span class="panel-note">Свободные отряды — в казарме</span>
           </div>
           <div id="teams" class="team-grid"></div>
         </section>
         <section class="panel log-panel">
           <div class="panel-heading">
-            <h2>Журнал объекта</h2>
-            <span class="panel-note">REAL-TIME FEED</span>
+            <div>
+              <p class="eyebrow">REAL-TIME FEED</p>
+              <h2>Лента происшествий</h2>
+            </div>
+            <span class="panel-note">События и предыстории объектов</span>
           </div>
           <div id="log" class="log"></div>
         </section>
       </main>
+      <footer class="operations-bar" aria-label="Управление игрой">
+        <div class="controls">
+          <button id="toggle" class="primary" type="button">Пауза</button>
+          <button id="new-call" type="button">Принять вызов</button>
+          <button id="repair" type="button">Ремонт · 150</button>
+        </div>
+        <div class="music-controls">
+          <button id="music-toggle" class="music-toggle" type="button">Музыка: выкл</button>
+          <label class="volume-control" for="music-volume">Громкость
+            <input id="music-volume" type="range" min="0" max="100" value="35">
+          </label>
+          <span id="music-status" class="music-status">8-bit ambient // OFF</span>
+        </div>
+      </footer>
+    </div>
+    <div id="scp-modal" class="scp-modal" role="dialog" aria-modal="true" aria-labelledby="dossier-title" hidden>
+      <div class="dossier-backdrop" data-close-dossier></div>
+      <section class="dossier-window">
+        <div id="dossier" class="dossier"></div>
+      </section>
     </div>
     <script src="game.js"></script>
     <script src="music.js"></script>

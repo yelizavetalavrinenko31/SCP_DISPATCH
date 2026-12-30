@@ -1,10 +1,10 @@
 :root {
   color-scheme: dark;
   font-family: "Trebuchet MS", Arial, sans-serif;
-  --bg: #061719;
-  --deep: #082b2d;
-  --panel: #0a3234;
-  --teal: #0e5557;
+  --bg: #101719;
+  --deep: #071f25;
+  --panel: #0d3438;
+  --teal: #1b6265;
   --mint: #8de6d2;
   --paper: #e7dfc8;
   --paper-light: #f2ead5;
@@ -24,7 +24,7 @@ body {
   margin: 0;
   min-height: 100vh;
   background:
-    radial-gradient(circle at 50% -20%, #14484a 0, transparent 55%),
+    radial-gradient(circle at 50% -20%, #1b4b4c 0, transparent 52%),
     repeating-linear-gradient(0deg, rgba(141, 230, 210, .025) 0 1px, transparent 1px 4px),
     var(--bg);
   color: var(--paper);
@@ -45,29 +45,40 @@ button {
   cursor: pointer;
   font-weight: 700;
   letter-spacing: .02em;
+  transition: border-color .2s ease, background-color .2s ease, color .2s ease, box-shadow .2s ease, transform .2s ease;
 }
 
 button:hover:not(:disabled) {
   border-color: var(--yellow);
   color: var(--yellow);
+  transform: translateY(-1px);
 }
 
 button:disabled {
   cursor: not-allowed;
   opacity: .42;
+  transform: none;
 }
 
 button.primary,
-.team-card button {
-  background: var(--yellow);
+.dossier-team-card button {
   border-color: #fff0a6;
+  background: var(--yellow);
   color: var(--ink);
 }
 
 button.primary:hover:not(:disabled),
-.team-card button:hover:not(:disabled) {
+.dossier-team-card button:hover:not(:disabled) {
   background: #ffd976;
   color: var(--ink);
+}
+
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid var(--yellow);
+  outline-offset: 3px;
 }
 
 .console-shell {
@@ -78,12 +89,12 @@ button.primary:hover:not(:disabled),
 
 .topbar {
   display: grid;
-  grid-template-columns: minmax(250px, 1fr) auto minmax(300px, 1fr);
+  grid-template-columns: minmax(260px, 1fr) auto auto;
   gap: 18px;
   align-items: center;
-  padding: 14px 16px;
+  padding: 12px 15px;
   border: 2px solid var(--line);
-  background: rgba(6, 35, 37, .96);
+  background: rgba(7, 31, 37, .97);
   box-shadow: inset 0 0 0 3px #061719, 0 8px 24px rgba(0, 0, 0, .25);
 }
 
@@ -102,13 +113,15 @@ button.primary:hover:not(:disabled),
 .eyebrow {
   margin: 0 0 4px;
   color: var(--mint);
-  font: 11px/1.2 "Courier New", monospace;
-  letter-spacing: .12em;
+  font: 10px/1.2 "Courier New", monospace;
+  letter-spacing: .13em;
+  text-transform: uppercase;
 }
 
 h1,
 h2,
 h3,
+h4,
 p {
   margin-top: 0;
 }
@@ -116,7 +129,7 @@ p {
 h1 {
   margin-bottom: 0;
   color: var(--paper-light);
-  font: 700 21px/1.1 "Courier New", monospace;
+  font: 700 20px/1.1 "Courier New", monospace;
   letter-spacing: -.04em;
 }
 
@@ -132,12 +145,12 @@ h3 {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(72px, 1fr));
+  grid-template-columns: repeat(3, minmax(82px, 1fr));
   gap: 7px;
 }
 
 .stat {
-  min-width: 78px;
+  min-width: 82px;
   padding: 7px 9px;
   border: 1px solid #42716d;
   background: #082729;
@@ -155,62 +168,38 @@ h3 {
   font: 700 18px/1.2 "Courier New", monospace;
 }
 
-.header-actions {
-  display: grid;
-  gap: 9px;
-}
-
-.controls,
-.music-controls,
-.knowledge-actions {
+.header-tag {
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
   gap: 7px;
-  align-items: center;
-}
-
-.music-controls {
-  padding-top: 7px;
-  border-top: 1px solid #42716d;
-}
-
-.music-toggle.active {
-  border-color: var(--mint);
-  color: var(--mint);
-}
-
-.volume-control {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #b8d8cd;
-  font: 11px "Courier New", monospace;
-}
-
-.volume-control input {
-  width: 90px;
-  accent-color: var(--yellow);
-}
-
-.music-status {
-  color: #8fb8ac;
+  color: #9fc9bd;
   font: 10px "Courier New", monospace;
+  white-space: nowrap;
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--mint);
+  box-shadow: 0 0 8px var(--mint);
+  animation: live-pulse 2s ease-in-out infinite;
 }
 
 .message {
   min-height: 28px;
   padding: 7px 4px;
   color: var(--yellow);
-  font: 12px "Courier New", monospace;
+  font: 12px/1.35 "Courier New", monospace;
 }
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(240px, .82fr) minmax(430px, 1.5fr) minmax(250px, .9fr);
+  grid-template-columns: minmax(0, 1.65fr) minmax(280px, .75fr);
   grid-template-areas:
-    "calls map knowledge"
-    "teams teams teams"
-    "log log log";
+    "map calls"
+    "teams teams"
+    "log log";
   gap: 14px;
 }
 
@@ -220,6 +209,7 @@ h3 {
   border-radius: 3px;
   padding: 13px;
   box-shadow: inset 0 0 0 2px rgba(6, 23, 25, .35);
+  animation: panel-in .4s ease both;
 }
 
 .panel-heading {
@@ -235,12 +225,8 @@ h3 {
 .panel-note,
 .map-status {
   color: #9fc9bd;
-  font: 10px "Courier New", monospace;
+  font: 10px/1.35 "Courier New", monospace;
   text-align: right;
-}
-
-.calls-panel {
-  grid-area: calls;
 }
 
 .map-panel {
@@ -249,8 +235,8 @@ h3 {
   color: var(--paper);
 }
 
-.knowledge-panel {
-  grid-area: knowledge;
+.calls-panel {
+  grid-area: calls;
 }
 
 .teams-panel {
@@ -263,14 +249,17 @@ h3 {
   background: #071f21;
 }
 
-.dossier-panel,
-.dossier-inset {
+.dossier-panel {
   background: var(--paper);
   color: var(--ink);
 }
 
 .dossier-panel .panel-heading {
   border-color: var(--line);
+}
+
+.dossier-panel .eyebrow {
+  color: #527069;
 }
 
 .dossier-panel .panel-note {
@@ -284,21 +273,24 @@ h3 {
 }
 
 .call-list {
-  max-height: 520px;
+  max-height: 590px;
   overflow: auto;
   padding-right: 3px;
 }
 
-.call-card,
-.knowledge-card {
+.call-card {
   border: 1px solid var(--line);
   background: var(--paper-light);
   padding: 11px;
+  cursor: pointer;
   box-shadow: 3px 3px 0 rgba(128, 111, 78, .25);
+  animation: card-in .35s ease both;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
-.call-card {
-  cursor: pointer;
+.call-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--orange);
 }
 
 .call-card.selected {
@@ -308,12 +300,43 @@ h3 {
 }
 
 .card-title,
-.detail-header {
+.detail-header,
+.operation-heading {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 8px;
   margin-bottom: 8px;
+}
+
+.card-title h3 {
+  font: 700 14px/1.25 "Courier New", monospace;
+}
+
+.call-location {
+  margin: 3px 0 0;
+  color: #63736a;
+  font: 10px/1.3 "Courier New", monospace;
+}
+
+.call-brief {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-bottom: 8px;
+  color: #41544e;
+  font-size: 12px;
+  line-height: 1.4;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.call-event {
+  margin: 8px 0;
+  padding: 7px;
+  border-left: 3px solid var(--orange);
+  background: #e4d5b5;
+  color: #5b3d25;
+  font: 11px/1.4 "Courier New", monospace;
 }
 
 .badge {
@@ -328,19 +351,27 @@ h3 {
   white-space: nowrap;
 }
 
-.badge.critical {
+.badge.critical,
+.badge.incident {
   background: #e5a39a;
   color: #542323;
 }
 
-.badge.urgent {
-  background: #f2c14e;
+.badge.urgent,
+.badge.queued {
+  background: var(--yellow);
   color: #4c3512;
 }
 
-.badge.routine {
+.badge.routine,
+.badge.contained {
   background: #a9d8c9;
   color: #153e3b;
+}
+
+.badge.assigned {
+  background: #a9d8e2;
+  color: #153e46;
 }
 
 .meta {
@@ -361,8 +392,10 @@ h3 {
 
 .timer > span {
   display: block;
+  width: 0;
   height: 100%;
   background: var(--teal);
+  transition: width .35s linear, background-color .2s ease;
 }
 
 .timer.danger > span {
@@ -371,626 +404,27 @@ h3 {
 
 .map-view {
   position: relative;
+  height: clamp(330px, 34vw, 470px);
   overflow: hidden;
   border: 1px solid #6c8f86;
   background: #083b3d;
 }
 
+.map-view::after {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(141, 230, 210, .07) 0 1px, transparent 1px 5px);
+  content: "";
+  opacity: .35;
+  pointer-events: none;
+  animation: map-scan 7s linear infinite;
+}
+
 .map-blueprint {
   display: block;
   width: 100%;
-  height: auto;
-  min-height: 250px;
-}
-
-.map-caption {
-  position: absolute;
-  right: 10px;
-  bottom: 9px;
-  left: 10px;
-  display: flex;
-  justify-content: space-between;
-  gap: 10px;
-  color: #d8f4e9;
-  font: 10px "Courier New", monospace;
-  text-shadow: 1px 1px 0 #062729;
-}
-
-.map-panel.alert {
-  border-color: var(--red);
-}
-
-.map-panel.alert .map-status,
-.map-panel.alert #map-incidents {
-  color: #ffb0a5;
-}
-
-.call-detail {
-  margin-top: 12px;
-  padding: 13px;
-  border: 2px solid var(--line);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, .22);
-}
-
-.detail-header h3 {
-  font: 700 21px "Courier New", monospace;
-}
-
-.detail-conditions {
-  margin-bottom: 10px;
-  color: #344d48;
-  line-height: 1.45;
-}
-
-.requirements {
-  margin: 10px 0;
-  padding: 9px;
-  border-left: 4px solid var(--orange);
-  background: #d9cfb5;
-  color: #3e4b43;
-  font: 12px/1.45 "Courier New", monospace;
-}
-
-.procedure-label {
-  display: grid;
-  gap: 6px;
-  margin: 10px 0;
-  color: #3e4b43;
-  font: 700 12px "Courier New", monospace;
-}
-
-select {
-  width: 100%;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  padding: 9px;
-  background: #fff7e2;
-  color: var(--ink);
-}
-
-.detail-footer {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  color: #5d665e;
-  font: 11px "Courier New", monospace;
-}
-
-.knowledge-grid {
-  grid-template-columns: 1fr;
-  max-height: 520px;
-  overflow: auto;
-  padding-right: 3px;
-}
-
-.knowledge-card p {
-  margin-bottom: 8px;
-  color: #41544e;
-  font-size: 12px;
-  line-height: 1.4;
-}
-
-.knowledge-card .meta {
-  margin-bottom: 8px;
-}
-
-.knowledge-actions button {
-  padding: 6px 8px;
-  background: #173f40;
-  font-size: 11px;
-}
-
-.team-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.team-card {
-  min-width: 0;
-  overflow: hidden;
-  border: 1px solid var(--line);
-  background: #102f31;
-  box-shadow: 3px 3px 0 rgba(0, 0, 0, .25);
-}
-
-.team-portrait {
-  position: relative;
-  border-bottom: 3px solid var(--line);
-  background: #082729;
-}
-
-.team-card.busy .team-portrait {
-  border-color: #65c4d2;
-}
-
-.team-card.injured .team-portrait {
-  border-color: var(--red);
-}
-
-.portrait-art {
-  display: block;
-  width: 100%;
-  height: 112px;
-  image-rendering: pixelated;
-}
-
-.team-portrait .badge {
-  position: absolute;
-  top: 7px;
-  left: 7px;
-  background: #e7dfc8;
-}
-
-.team-info {
-  padding: 9px;
-}
-
-.team-info h3 {
-  margin-bottom: 4px;
-  color: var(--paper-light);
-  font: 700 14px "Courier New", monospace;
-}
-
-.team-info p {
-  margin-bottom: 7px;
-  color: #9fc9bd;
-  font: 11px "Courier New", monospace;
-}
-
-.team-info .meta {
-  color: #b8d8cd;
-  font-size: 10px;
-}
-
-.team-info .danger-text {
-  color: #ffb0a5;
-}
-
-.team-card button {
-  width: 100%;
-  margin-top: 9px;
-  padding: 7px 5px;
-  font-size: 11px;
-}
-
-.log {
-  display: grid;
-  gap: 5px;
-  max-height: 150px;
-  overflow: auto;
-  color: #b9d8ce;
-  font: 11px/1.4 "Courier New", monospace;
-}
-
-.log div {
-  padding-bottom: 4px;
-  border-bottom: 1px solid #214547;
-}
-
-.empty {
-  color: #7d968c;
-  font: 12px "Courier New", monospace;
-}
-
-.danger-text {
-  color: var(--red) !important;
-}
-
-.success-text {
-  color: #2d7b5c !important;
-}
-
-@media (max-width: 1200px) {
-  .topbar {
-    grid-template-columns: 1fr auto;
-  }
-
-  .header-actions {
-    grid-column: 1 / -1;
-  }
-
-  .layout {
-    grid-template-columns: minmax(240px, .8fr) minmax(400px, 1.4fr);
-    grid-template-areas:
-      "calls map"
-      "knowledge knowledge"
-      "teams teams"
-      "log log";
-  }
-
-  .knowledge-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    max-height: none;
-  }
-
-  .team-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 760px) {
-  .console-shell {
-    padding: 8px;
-  }
-
-  .topbar {
-    grid-template-columns: 1fr;
-  }
-
-  .stats {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .layout {
-    grid-template-columns: 1fr;
-    grid-template-areas:
-      "calls"
-      "map"
-      "knowledge"
-      "teams"
-      "log";
-  }
-
-  .knowledge-grid,
-  .team-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .panel-heading,
-  .map-caption {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .map-status,
-  .panel-note {
-    text-align: left;
-  }
-}
-
-.guide-panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  margin-bottom: 14px;
-  padding: 13px 16px;
-  border: 1px solid var(--line);
-  background: rgba(8, 43, 45, .94);
-  box-shadow: inset 0 0 0 2px rgba(6, 23, 25, .35);
-  animation: panel-in .45s ease both;
-}
-
-.guide-copy {
-  min-width: 0;
-}
-
-.guide-copy h2 {
-  margin: 0 0 5px;
-  color: var(--paper-light);
-}
-
-.guide-copy p:last-child {
-  margin: 0;
-  color: #b8d8cd;
-  font-size: 12px;
-  line-height: 1.45;
-}
-
-.guide-steps {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.guide-steps li {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  padding: 7px 9px;
-  border: 1px solid #42716d;
-  border-radius: 3px;
-  color: #9fc9bd;
-  font: 11px "Courier New", monospace;
-  transition: border-color .2s ease, color .2s ease, background-color .2s ease;
-}
-
-.guide-steps li span {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font-weight: 700;
-}
-
-.guide-steps li.active {
-  border-color: var(--yellow);
-  color: var(--yellow);
-  animation: guide-pulse 1.8s ease-in-out infinite;
-}
-
-.guide-steps li.done {
-  border-color: var(--mint);
-  color: var(--mint);
-}
-
-.guide-steps li.done span {
-  background: var(--mint);
-  color: var(--ink);
-}
-
-.step-number {
-  display: inline-grid;
-  place-items: center;
-  width: 22px;
-  height: 22px;
-  margin-right: 6px;
-  border: 1px solid currentColor;
-  border-radius: 50%;
-  font: 700 12px "Courier New", monospace;
-}
-
-.dossier-panel .step-number {
-  color: var(--ink);
-}
-
-.teams-panel .step-number {
-  color: var(--yellow);
-}
-
-summary.panel-heading {
-  cursor: pointer;
-  list-style: none;
-}
-
-summary.panel-heading::-webkit-details-marker {
-  display: none;
-}
-
-.knowledge-panel:not([open]) .panel-heading {
-  margin-bottom: 0;
-  border-bottom: 0;
-}
-
-.knowledge-panel[open] .panel-heading {
-  animation: panel-in .25s ease;
-}
-
-.text-button {
-  border: 0;
-  padding: 0;
-  background: transparent;
-  color: var(--orange);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  font: 700 11px "Courier New", monospace;
-}
-
-.text-button:hover:not(:disabled) {
-  border: 0;
-  color: var(--yellow);
-}
-
-.recommendation {
-  display: inline-block;
-  margin: 7px 0;
-  padding: 3px 6px;
-  border: 1px solid var(--yellow);
-  color: var(--yellow);
-  font: 700 10px "Courier New", monospace;
-  text-transform: uppercase;
-}
-
-.panel,
-.guide-panel {
-  animation: panel-in .45s ease both;
-}
-
-.call-card,
-.knowledge-card,
-.team-card {
-  animation: card-in .35s ease both;
-  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
-}
-
-.call-card:nth-child(2),
-.knowledge-card:nth-child(2),
-.team-card:nth-child(2) {
-  animation-delay: .05s;
-}
-
-.call-card:nth-child(3),
-.knowledge-card:nth-child(3),
-.team-card:nth-child(3) {
-  animation-delay: .1s;
-}
-
-.call-card:hover,
-.knowledge-card:hover,
-.team-card:hover {
-  transform: translateY(-2px);
-}
-
-.team-card.recommended {
-  border-color: var(--yellow);
-  box-shadow: 0 0 0 2px rgba(242, 193, 78, .18), 3px 3px 0 rgba(0, 0, 0, .25);
-}
-
-.portrait-art {
-  height: 128px;
-  image-rendering: auto;
-  transition: transform .35s ease, filter .35s ease;
-}
-
-.team-card:hover .portrait-art {
-  transform: scale(1.04);
-  filter: saturate(1.15);
-}
-
-.portrait-eye {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: blink 5s infinite;
-}
-
-.team-card:nth-child(2) .portrait-eye {
-  animation-delay: 1.1s;
-}
-
-.team-card:nth-child(3) .portrait-eye {
-  animation-delay: 2.2s;
-}
-
-.team-card:nth-child(4) .portrait-eye {
-  animation-delay: .6s;
-}
-
-.team-card:nth-child(5) .portrait-eye {
-  animation-delay: 1.7s;
-}
-
-.map-route {
-  animation: route-glow 2.4s ease-in-out infinite;
-}
-
-.map-route-core {
-  stroke-dasharray: 12 10;
-  animation: route-flow 1.8s linear infinite;
-}
-
-.map-node {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: node-pulse 2.4s ease-in-out infinite;
-}
-
-.map-node:nth-child(2) {
-  animation-delay: .4s;
-}
-
-.map-node:nth-child(3) {
-  animation-delay: .8s;
-}
-
-.map-node:nth-child(4) {
-  animation-delay: 1.2s;
-}
-
-.timer > span {
-  transition: width .35s linear, background-color .2s ease;
-}
-
-button,
-select,
-input {
-  transition: border-color .2s ease, background-color .2s ease, color .2s ease, box-shadow .2s ease;
-}
-
-button:focus-visible,
-select:focus-visible,
-input:focus-visible,
-.call-card:focus-visible {
-  outline: 3px solid var(--yellow);
-  outline-offset: 2px;
-}
-
-@keyframes panel-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes card-in {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes guide-pulse {
-  0%,
-  100% {
-    box-shadow: 0 0 0 0 rgba(242, 193, 78, .25);
-  }
-  50% {
-    box-shadow: 0 0 0 4px rgba(242, 193, 78, .12);
-  }
-}
-
-@keyframes route-flow {
-  to {
-    stroke-dashoffset: -44;
-  }
-}
-
-@keyframes route-glow {
-  0%,
-  100% {
-    opacity: .65;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes node-pulse {
-  0%,
-  100% {
-    opacity: .65;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes blink {
-  0%,
-  45%,
-  48%,
-  100% {
-    opacity: 1;
-  }
-  46%,
-  47% {
-    opacity: .15;
-  }
-}
-
-@media (max-width: 760px) {
-  .guide-panel {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .guide-steps {
-    width: 100%;
-  }
-}
-
-.map-view {
-  height: clamp(280px, 32vw, 430px);
-}
-
-.map-blueprint {
   height: 100%;
-  min-height: 0;
 }
 
 .map-objects {
@@ -1036,20 +470,25 @@ input:focus-visible,
 .map-location-label {
   position: absolute;
   z-index: 2;
-  max-width: 145px;
+  max-width: 150px;
   padding: 3px 5px;
   transform: translate(-50%, -50%);
   border: 1px solid rgba(141, 230, 210, .25);
-  background: rgba(6, 39, 41, .78);
+  background: rgba(6, 39, 41, .82);
   color: #b8d8cd;
   font: 9px/1.2 "Courier New", monospace;
   text-align: center;
   pointer-events: none;
 }
 
-.map-location-label.workshop {
-  border-color: rgba(242, 193, 78, .35);
+.map-location-label.barracks {
+  border-color: rgba(242, 193, 78, .5);
   color: var(--yellow);
+}
+
+.map-location-label.workshop {
+  border-color: rgba(217, 142, 50, .5);
+  color: #f0b36a;
 }
 
 .map-scp-node {
@@ -1071,6 +510,7 @@ input:focus-visible,
   border-color: var(--paper-light);
   color: inherit;
   box-shadow: 0 0 0 5px rgba(242, 193, 78, .18);
+  transform: translate(-50%, -50%);
 }
 
 .map-scp-node.selected {
@@ -1091,12 +531,11 @@ input:focus-visible,
   top: -9px;
   left: 31px;
   display: grid;
-  width: 142px;
-  padding: 6px 8px;
-  transform: none;
+  width: 126px;
+  padding: 5px 7px;
   border: 1px solid rgba(141, 230, 210, .45);
   border-radius: 2px;
-  background: rgba(6, 39, 41, .94);
+  background: rgba(6, 39, 41, .95);
   color: var(--paper-light);
   text-align: left;
   pointer-events: none;
@@ -1109,6 +548,10 @@ input:focus-visible,
   text-align: right;
 }
 
+.map-scp-node.label-top .map-node-label {
+  top: -65px;
+}
+
 .map-node-label strong,
 .map-node-label small,
 .map-node-label em {
@@ -1117,19 +560,19 @@ input:focus-visible,
 
 .map-node-label strong {
   color: var(--yellow);
-  font: 700 11px/1.2 "Courier New", monospace;
+  font: 700 10px/1.2 "Courier New", monospace;
 }
 
 .map-node-label small {
   margin-top: 2px;
   color: #b8d8cd;
-  font: 9px/1.2 "Courier New", monospace;
+  font: 8px/1.2 "Courier New", monospace;
 }
 
 .map-node-label em {
   margin-top: 3px;
   color: var(--mint);
-  font: 700 9px/1.2 "Courier New", monospace;
+  font: 700 8px/1.2 "Courier New", monospace;
   font-style: normal;
   text-transform: uppercase;
 }
@@ -1140,6 +583,7 @@ input:focus-visible,
 
 .map-scp-node.status-queued .map-node-dot {
   background: var(--yellow);
+  animation: node-pulse 1.8s ease-in-out infinite;
 }
 
 .map-scp-node.status-queued .map-node-label {
@@ -1156,6 +600,7 @@ input:focus-visible,
 
 .map-scp-node.status-assigned .map-node-dot {
   background: #65c4d2;
+  animation: node-pulse 1.8s ease-in-out infinite;
 }
 
 .map-scp-node.status-assigned .map-node-label {
@@ -1213,6 +658,7 @@ input:focus-visible,
 .map-team-marker.busy .map-team-badge {
   border-color: var(--yellow);
   background: var(--yellow);
+  animation: team-pulse 1.8s ease-in-out infinite;
 }
 
 .map-team-marker.injured .map-team-badge {
@@ -1241,17 +687,19 @@ input:focus-visible,
 }
 
 .map-team-marker:hover .map-team-label,
-.map-team-marker:focus .map-team-label {
+.map-team-marker:focus .map-team-label,
+.map-team-marker.busy .map-team-label {
   opacity: 1;
   transform: translateX(0);
 }
 
 .map-caption {
-  position: static;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
   margin-top: 7px;
   color: #d8f4e9;
-  font: 10px "Courier New", monospace;
-  text-shadow: none;
+  font: 10px/1.35 "Courier New", monospace;
 }
 
 .map-legend {
@@ -1289,112 +737,695 @@ input:focus-visible,
   background: var(--red);
 }
 
-.map-info {
-  margin-top: 12px;
-  padding: 13px;
-  border: 2px solid var(--line);
-  box-shadow: 4px 4px 0 rgba(0, 0, 0, .22);
+.map-panel.alert {
+  border-color: var(--red);
 }
 
-.map-info .detail-header h3 {
-  font-size: 17px;
+.map-panel.alert .map-status,
+.map-panel.alert #map-incidents {
+  color: #ffb0a5;
 }
 
-.map-info-grid {
+.team-grid {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 7px;
-  margin: 10px 0;
-  padding: 8px;
-  background: #d9cfb5;
-  color: #3e4b43;
-  font: 11px/1.4 "Courier New", monospace;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
 }
 
-.map-info-lore {
-  margin-bottom: 8px;
-  color: #344d48;
-  line-height: 1.45;
+.team-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #102f31;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, .25);
+  animation: card-in .35s ease both;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
 }
 
-.map-info-actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: 10px;
-  color: #5d665e;
-  font: 10px/1.3 "Courier New", monospace;
+.team-card:hover {
+  transform: translateY(-2px);
 }
 
-.badge.contained {
-  background: #a9d8c9;
-  color: #153e3b;
+.team-card.busy {
+  border-color: var(--yellow);
 }
 
-.badge.assigned {
-  background: #a9d8e2;
-  color: #153e46;
+.team-card.injured {
+  border-color: var(--red);
 }
 
-.badge.incident {
-  background: #e5a39a;
-  color: #542323;
+.team-portrait {
+  position: relative;
+  border-bottom: 3px solid var(--line);
+  background: #082729;
 }
 
-.knowledge-lore {
-  color: #2f4944 !important;
+.portrait-art {
+  display: block;
+  width: 100%;
+  height: 128px;
+  transition: transform .35s ease, filter .35s ease;
+}
+
+.team-card:hover .portrait-art {
+  transform: scale(1.035);
+  filter: saturate(1.12);
+}
+
+.team-portrait .badge {
+  position: absolute;
+  top: 7px;
+  left: 7px;
+  background: var(--paper);
+}
+
+.team-info {
+  padding: 9px;
+}
+
+.team-info h3 {
+  margin-bottom: 4px;
+  color: var(--paper-light);
+  font: 700 14px "Courier New", monospace;
+}
+
+.team-info p {
+  margin-bottom: 7px;
+  color: #9fc9bd;
+  font: 11px "Courier New", monospace;
+}
+
+.team-info .meta {
+  color: #b8d8cd;
+  font-size: 10px;
 }
 
 .team-location {
   color: var(--yellow) !important;
 }
 
-@media (max-width: 760px) {
-  .map-view {
-    height: 300px;
-  }
-
-  .map-node-label {
-    width: 112px;
-  }
-
-  .map-info-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .map-team-label {
-    display: none;
-  }
+.team-task {
+  margin-top: 8px;
 }
 
-.map-view::after {
-  position: absolute;
-  z-index: 1;
+.team-timer {
+  height: 6px;
+  margin: 6px 0 0;
+}
+
+.log {
+  display: grid;
+  gap: 5px;
+  max-height: 190px;
+  overflow: auto;
+  color: #b9d8ce;
+  font: 11px/1.45 "Courier New", monospace;
+}
+
+.log div {
+  padding-bottom: 4px;
+  border-bottom: 1px solid #214547;
+}
+
+.empty {
+  color: #7d968c;
+  font: 12px/1.45 "Courier New", monospace;
+}
+
+.danger-text {
+  color: var(--red) !important;
+}
+
+.operations-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  background: #082729;
+}
+
+.controls,
+.music-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.music-controls {
+  padding-top: 7px;
+  border-top: 1px solid #42716d;
+}
+
+.music-toggle.active {
+  border-color: var(--mint);
+  color: var(--mint);
+}
+
+.volume-control {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: #b8d8cd;
+  font: 11px "Courier New", monospace;
+}
+
+.volume-control input {
+  width: 90px;
+  accent-color: var(--yellow);
+}
+
+.music-status {
+  color: #8fb8ac;
+  font: 10px "Courier New", monospace;
+}
+
+.scp-modal[hidden] {
+  display: none;
+}
+
+.scp-modal {
+  position: fixed;
+  z-index: 50;
   inset: 0;
-  background: repeating-linear-gradient(0deg, rgba(141, 230, 210, .07) 0 1px, transparent 1px 5px);
-  content: "";
-  opacity: .35;
-  pointer-events: none;
-  animation: map-scan 7s linear infinite;
+  display: grid;
+  place-items: center;
+  padding: 20px;
 }
 
-.map-scp-node.status-queued .map-node-dot,
-.map-scp-node.status-assigned .map-node-dot {
-  animation: node-pulse 1.8s ease-in-out infinite;
+.dossier-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(3, 15, 18, .82);
+  backdrop-filter: blur(5px);
 }
 
-.map-scp-node:hover .map-node-label {
-  box-shadow: 0 0 0 2px rgba(242, 193, 78, .2), 3px 3px 0 rgba(0, 0, 0, .18);
+.dossier-window {
+  position: relative;
+  width: min(1400px, 100%);
+  max-height: 94vh;
+  overflow: auto;
+  border: 3px solid var(--yellow);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 24px 80px rgba(0, 0, 0, .55), 0 0 0 3px #071f25;
+  animation: dossier-in .3s ease both;
 }
 
-.map-team-marker.busy .map-team-badge {
-  animation: team-pulse 1.8s ease-in-out infinite;
+.dossier {
+  min-width: 0;
 }
 
-.map-info {
-  animation: panel-in .35s ease both;
+.dossier-topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--teal);
+  color: var(--paper-light);
+  font: 700 13px "Courier New", monospace;
+  letter-spacing: .04em;
+}
+
+.modal-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-color: var(--paper-light);
+  background: transparent;
+  color: var(--paper-light);
+  font: 700 25px/1 "Courier New", monospace;
+}
+
+.modal-close:hover:not(:disabled) {
+  border-color: var(--yellow);
+  color: var(--yellow);
+}
+
+.dossier-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, .85fr);
+  min-height: 330px;
+  border-bottom: 3px solid var(--ink);
+}
+
+.dossier-art {
+  min-width: 0;
+  overflow: hidden;
+  border-right: 3px solid var(--ink);
+  background: var(--deep);
+}
+
+.scp-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 330px;
+}
+
+.dossier-identity {
+  padding: 24px;
+  background:
+    linear-gradient(135deg, rgba(242, 193, 78, .12), transparent 45%),
+    var(--paper-light);
+}
+
+.dossier-identity .eyebrow {
+  color: #527069;
+}
+
+.dossier-identity h2 {
+  margin-bottom: 12px;
+  color: var(--ink);
+  font: 900 34px/1 "Courier New", monospace;
+  letter-spacing: -.06em;
+  text-transform: uppercase;
+}
+
+.dossier-quote {
+  margin-bottom: 16px;
+  color: #6b4b2c;
+  font: italic 700 17px/1.35 "Trebuchet MS", sans-serif;
+}
+
+.dossier-tags,
+.ability-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.dossier-tags span,
+.ability-list span {
+  display: inline-block;
+  padding: 4px 7px;
+  border: 1px solid var(--line);
+  background: #d9cfb5;
+  color: #3e4b43;
+  font: 700 10px/1.2 "Courier New", monospace;
+  text-transform: uppercase;
+}
+
+.dossier-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.dossier-stats div {
+  padding: 8px;
+  border-left: 3px solid var(--orange);
+  background: #ded4ba;
+}
+
+.dossier-stats dt {
+  margin-bottom: 3px;
+  color: #63736a;
+  font: 10px "Courier New", monospace;
+  text-transform: uppercase;
+}
+
+.dossier-stats dd {
+  margin: 0;
+  color: #2f4944;
+  font: 700 12px/1.35 "Courier New", monospace;
+}
+
+.dossier-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 320px;
+  gap: 16px;
+  padding: 18px;
+  border-bottom: 3px solid var(--ink);
+}
+
+.dossier-lore {
+  min-width: 0;
+}
+
+.dossier-lore .eyebrow {
+  color: #527069;
+}
+
+.dossier-lore h3 {
+  margin-bottom: 10px;
+  font: 700 20px "Courier New", monospace;
+}
+
+.dossier-lore > p:not(.eyebrow) {
+  color: #344d48;
+  line-height: 1.55;
+}
+
+.requirements {
+  margin: 12px 0;
+  padding: 9px;
+  border-left: 4px solid var(--orange);
+  background: #d9cfb5;
+  color: #3e4b43;
+  font: 12px/1.45 "Courier New", monospace;
+}
+
+.radar-panel {
+  align-self: start;
+  overflow: hidden;
+  border: 2px solid var(--ink);
+  background: var(--paper-light);
+}
+
+.radar-heading {
+  padding: 8px 10px;
+  background: #c96562;
+  color: #fff1df;
+  font: 700 11px "Courier New", monospace;
+}
+
+.radar-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+  padding: 8px;
+}
+
+.radar-alert {
+  margin: 0;
+  padding: 10px;
+  border-top: 1px solid var(--line);
+  color: #5b3d25;
+  font: 11px/1.4 "Courier New", monospace;
+}
+
+.dossier-operation {
+  padding: 16px 18px;
+  border-bottom: 3px solid var(--ink);
+  background: #d9cfb5;
+}
+
+.operation-heading {
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.operation-heading .eyebrow {
+  color: #527069;
+}
+
+.operation-heading h3 {
+  font: 700 21px "Courier New", monospace;
+}
+
+.operation-grid {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 14px;
+}
+
+.procedure-panel {
+  min-width: 0;
+}
+
+.dossier-procedure-label {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 10px;
+  color: #3e4b43;
+  font: 700 12px "Courier New", monospace;
+}
+
+select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 2px;
+  padding: 9px;
+  background: #fff7e2;
+  color: var(--ink);
+}
+
+.secondary-action {
+  width: 100%;
+  margin-bottom: 8px;
+  background: #173f40;
+  font-size: 11px;
+}
+
+.dossier-urgency {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 5px 8px;
+  margin: 10px 0;
+  color: #5b3d25;
+  font: 10px/1.3 "Courier New", monospace;
+}
+
+.dossier-urgency strong {
+  color: var(--orange);
+  font-size: 15px;
+}
+
+.dossier-urgency .timer {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.operation-brief {
+  margin: 12px 0 0;
+  color: #41544e;
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+.reading-progress {
+  display: grid;
+  gap: 5px;
+  margin-top: 10px;
+  color: #41544e;
+  font: 10px/1.35 "Courier New", monospace;
+}
+
+.reading-progress .timer {
+  margin: 0;
+}
+
+.squad-picker {
+  min-width: 0;
+}
+
+.squad-picker-heading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #3e4b43;
+}
+
+.squad-picker-heading h4,
+.squad-picker-heading span {
+  margin: 0;
+  font: 700 11px "Courier New", monospace;
+}
+
+.squad-picker-heading span {
+  color: #63736a;
+  font-weight: 400;
+}
+
+.dossier-team-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 7px;
+}
+
+.dossier-team-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: #102f31;
+  color: var(--paper-light);
+  box-shadow: 2px 2px 0 rgba(0, 0, 0, .2);
+}
+
+.dossier-team-card .portrait-art {
+  height: 82px;
+  border-bottom: 2px solid var(--line);
+}
+
+.dossier-team-info {
+  display: grid;
+  gap: 4px;
+  padding: 7px;
+}
+
+.dossier-team-info h4 {
+  margin: 0;
+  color: var(--paper-light);
+  font: 700 11px/1.2 "Courier New", monospace;
+}
+
+.dossier-team-info p,
+.dossier-team-info .team-location {
+  margin: 0;
+  color: #9fc9bd;
+  font: 9px/1.25 "Courier New", monospace;
+}
+
+.dossier-team-info .team-location {
+  color: var(--yellow) !important;
+}
+
+.dossier-team-card button {
+  width: 100%;
+  margin-top: 4px;
+  padding: 6px 4px;
+  font-size: 10px;
+}
+
+.assigned-banner {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 18px;
+  border-bottom: 3px solid var(--ink);
+  background: #d9cfb5;
+}
+
+.assigned-banner .portrait-art {
+  width: 110px;
+  height: 110px;
+  flex: 0 0 auto;
+  border: 2px solid var(--line);
+}
+
+.assigned-banner h3 {
+  margin-bottom: 5px;
+  font: 700 20px "Courier New", monospace;
+}
+
+.assigned-banner p {
+  margin-bottom: 7px;
+  color: #41544e;
+}
+
+.dossier-mission-timer {
+  max-width: 420px;
+}
+
+.dossier-empty {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 18px;
+  border-bottom: 3px solid var(--ink);
+  background: #d9cfb5;
+}
+
+.dossier-empty h3 {
+  margin-bottom: 5px;
+  font: 700 20px "Courier New", monospace;
+}
+
+.dossier-empty p {
+  margin-bottom: 0;
+  color: #41544e;
+}
+
+.dossier-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 18px;
+  color: #53645e;
+  font: 10px "Courier New", monospace;
+}
+
+.dossier-footer button {
+  padding: 6px 9px;
+  background: #173f40;
+  font-size: 10px;
+}
+
+.portrait-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5s infinite;
+}
+
+@keyframes panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dossier-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes live-pulse {
+  0%,
+  100% {
+    opacity: .65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes node-pulse {
+  0%,
+  100% {
+    opacity: .65;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes route-flow {
+  to {
+    stroke-dashoffset: -44;
+  }
+}
+
+@keyframes route-glow {
+  0%,
+  100% {
+    opacity: .65;
+  }
+  50% {
+    opacity: 1;
+  }
 }
 
 @keyframes map-scan {
@@ -1416,19 +1447,163 @@ input:focus-visible,
   }
 }
 
-.map-node-scientist {
-  color: #9fc9bd !important;
-  font-size: 8px !important;
+@keyframes blink {
+  0%,
+  45%,
+  48%,
+  100% {
+    opacity: 1;
+  }
+  46%,
+  47% {
+    opacity: .15;
+  }
 }
 
-.map-team-marker.busy .map-team-label {
-  opacity: 1;
-  transform: translateX(0);
+@media (max-width: 1200px) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+  }
+
+  .header-tag {
+    grid-column: 1 / -1;
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1.4fr) minmax(260px, .8fr);
+  }
+
+  .team-grid,
+  .dossier-team-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .dossier-content {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
 }
 
-@media (max-width: 760px) {
+@media (max-width: 860px) {
+  .console-shell {
+    padding: 8px;
+  }
+
+  .topbar {
+    grid-template-columns: 1fr;
+  }
+
+  .stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .layout {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "map"
+      "calls"
+      "teams"
+      "log";
+  }
+
+  .call-list {
+    max-height: none;
+  }
+
+  .team-grid,
+  .dossier-team-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .operations-bar {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .scp-modal {
+    padding: 8px;
+  }
+
+  .dossier-window {
+    max-height: 96vh;
+  }
+
+  .dossier-hero,
+  .dossier-content,
+  .operation-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-art {
+    border-right: 0;
+    border-bottom: 3px solid var(--ink);
+  }
+
+  .scp-art {
+    min-height: 250px;
+  }
+
+  .dossier-identity {
+    padding: 18px;
+  }
+
+  .dossier-identity h2 {
+    font-size: 28px;
+  }
+
+  .radar-panel {
+    max-width: 360px;
+  }
+
+  .assigned-banner,
+  .dossier-empty {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .panel-heading,
+  .map-caption {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .map-status,
+  .panel-note {
+    text-align: left;
+  }
+
+  .team-grid,
+  .dossier-team-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .dossier-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .map-node-label {
+    width: 105px;
+  }
+
+  .map-team-label {
+    display: none;
+  }
+
   .map-team-marker.busy .map-team-label {
     display: grid;
+  }
+
+  .dossier-topline {
+    font-size: 10px;
   }
 }
 

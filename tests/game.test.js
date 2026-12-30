@@ -32,6 +32,13 @@ test('assignment requires a procedure and a free team', () => {
   assert.equal(game.assign(call.id, 'team-1').ok, false);
 });
 
+test('default procedure allows immediate assignment when enabled', () => {
+  const game = new DispatchGame({ random: () => 0, defaultProcedure: 'standard' });
+  const { call } = game.addCall('SCP-173');
+  assert.equal(call.procedure, 'standard');
+  assert.equal(game.assign(call.id, 'team-1').ok, true);
+});
+
 test('successful mission closes call and adds rating', () => {
   const game = new DispatchGame({ random: () => 0 });
   const { call } = game.addCall('SCP-173', 'routine');
@@ -78,7 +85,7 @@ test('expert hint requires a free specialist', () => {
   assert.equal(game.requestHint('SCP-682').ok, false);
 });
 
-test('reading documentation takes five ticks', () => {
+test('reading documentation takes five seconds', () => {
   const game = new DispatchGame();
   assert.equal(game.startStudy('SCP-096').ok, true);
   for (let index = 0; index < 4; index += 1) {
@@ -120,7 +127,7 @@ test('fatigue reduces success chance', () => {
   assert.equal(game.getSuccessChance(call.id, 'team-1'), 95);
 });
 
-test('injured team recovers after thirty ticks', () => {
+test('injured team recovers after the recovery period', () => {
   const game = new DispatchGame({ random: sequence([0, 0.99, 0]) });
   const { call } = game.addCall('SCP-173');
   game.setProcedure(call.id, 'mirror');
@@ -171,7 +178,7 @@ test('spawnCall skips occupied SCPs and reports an empty registry', () => {
   assert.equal(next.call.scpId, 'SCP-391');
 });
 
-test('assignment moves a team to the SCP and completion returns it to base', () => {
+test('assignment moves a team to the SCP and completion returns it to barracks', () => {
   const game = new DispatchGame({ random: () => 0 });
   const { call } = game.addCall('SCP-173');
   assert.equal(game.getScpStatus(call.scpId), 'queued');
@@ -185,7 +192,7 @@ test('assignment moves a team to the SCP and completion returns it to base', () 
   }
   assert.equal(call.status, 'closed');
   assert.equal(game.getScpStatus(call.scpId), 'contained');
-  assert.equal(team.location, 'base');
+  assert.equal(team.location, 'barracks');
 });
 
 test('repair sends engineers to the workshop and back', () => {
@@ -197,5 +204,46 @@ test('repair sends engineers to the workshop and back', () => {
   for (let index = 0; index < 10; index += 1) {
     game.tick();
   }
-  assert.equal(engineer.location, 'base');
+  assert.equal(engineer.location, 'barracks');
+});
+
+test('free teams start in the barracks and dossiers contain a backstory', () => {
+  const game = new DispatchGame();
+  assert.ok(game.teams.every((team) => team.location === 'barracks'));
+  for (const scp of Object.values(SCP_REGISTRY)) {
+    assert.ok(scp.quote.length > 0);
+    assert.ok(scp.backstory.length > 0);
+    assert.ok(scp.abilities.length > 0);
+    assert.ok(scp.alert.length > 0);
+  }
+});
+
+test('an incident can be answered with a procedure and a squad', () => {
+  const game = new DispatchGame({ random: () => 0 });
+  const { call } = game.addCall('SCP-173', 'critical');
+  call.timer = 1;
+  game.tick();
+  assert.equal(call.status, 'incident');
+  assert.equal(game.setProcedure(call.id, 'mirror').ok, true);
+  assert.equal(game.assign(call.id, 'team-1').ok, true);
+  assert.equal(call.status, 'assigned');
+  for (let index = 0; index < 5; index += 1) {
+    game.tick();
+  }
+  assert.equal(call.status, 'closed');
+});
+
+test('mission events add a story beat and modify the success chance', () => {
+  const game = new DispatchGame({ random: () => 0, events: true });
+  const { call } = game.addCall('SCP-173');
+  game.setProcedure(call.id, 'quiet');
+  assert.equal(game.assign(call.id, 'team-1').ok, true);
+  const team = game.teams.find((item) => item.id === 'team-1');
+  assert.equal(team.task.chance, 75);
+  for (let index = 0; index < 4; index += 1) {
+    game.tick();
+  }
+  assert.ok(team.task.event);
+  assert.match(call.event, /Отражение/);
+  assert.equal(team.task.chance, 80);
 });
