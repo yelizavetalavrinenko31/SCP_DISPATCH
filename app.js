@@ -12,6 +12,7 @@
     tick: document.getElementById('tick'),
     incidentCount: document.getElementById('incident-count'),
     calls: document.getElementById('calls'),
+    callDetail: document.getElementById('call-detail'),
     teams: document.getElementById('teams'),
     knowledge: document.getElementById('knowledge'),
     log: document.getElementById('log'),
@@ -19,10 +20,17 @@
     toggle: document.getElementById('toggle'),
     step: document.getElementById('step'),
     newCall: document.getElementById('new-call'),
-    repair: document.getElementById('repair')
+    repair: document.getElementById('repair'),
+    mapPanel: document.querySelector('.map-panel'),
+    mapStatus: document.getElementById('map-status'),
+    mapIncidents: document.getElementById('map-incidents'),
+    musicToggle: document.getElementById('music-toggle'),
+    musicVolume: document.getElementById('music-volume'),
+    musicStatus: document.getElementById('music-status')
   };
 
-  let selectedCallId = null;
+  const music = new window.SCPMusic.ChiptuneAmbient({ volume: 0.35 });
+  let selectedCallId = game.calls[0]?.id || null;
   let running = false;
   let intervalId = null;
 
@@ -53,28 +61,63 @@
     return labels[status] || status;
   }
 
+  function portrait(team) {
+    const palettes = [
+      { skin: '#d6a077', hair: '#172b2c', accent: '#f2c14e', bg: '#174b4c' },
+      { skin: '#b97958', hair: '#101c22', accent: '#65c4d2', bg: '#123b3d' },
+      { skin: '#8c5b46', hair: '#251b2d', accent: '#e78bb5', bg: '#243b46' },
+      { skin: '#d6a077', hair: '#3b2520', accent: '#d98e32', bg: '#3b3430' },
+      { skin: '#9b6a4f', hair: '#172b2c', accent: '#8de6d2', bg: '#173f40' }
+    ];
+    const index = Number(team.id.split('-')[1]) || 1;
+    const palette = palettes[(index - 1) % palettes.length];
+    const accessory = index % 2 === 0
+      ? '<rect x="50" y="24" width="14" height="8" fill="#8de6d2"/>'
+      : '<rect x="16" y="24" width="8" height="22" fill="#8de6d2"/>';
+    return `<svg class="portrait-art" viewBox="0 0 80 80" role="img" aria-label="Портрет ${escapeHtml(team.name)}" shape-rendering="crispEdges"><rect width="80" height="80" fill="#082729"/><rect x="8" y="8" width="64" height="64" fill="${palette.bg}"/><rect x="22" y="16" width="36" height="36" fill="${palette.skin}"/><rect x="18" y="10" width="44" height="14" fill="${palette.hair}"/><rect x="26" y="29" width="6" height="6" fill="#102b2d"/><rect x="48" y="29" width="6" height="6" fill="#102b2d"/><rect x="32" y="43" width="16" height="4" fill="#7b4c3c"/><rect x="14" y="54" width="52" height="18" fill="${palette.accent}"/>${accessory}</svg>`;
+  }
+
   function renderCalls() {
     if (game.calls.length === 0) {
       elements.calls.innerHTML = '<p class="empty">Очередь пуста.</p>';
       return;
     }
     elements.calls.innerHTML = game.calls.map((call) => {
-      const scp = SCP_REGISTRY[call.scpId];
       const callType = CALL_TYPES[call.type];
       const selected = call.id === selectedCallId ? ' selected' : '';
       const timerPercent = Math.max(0, Math.round((call.timer / call.maxTimer) * 100));
       const timer = call.status === 'queued'
         ? `<div class="timer ${call.timer <= 10 ? 'danger' : ''}"><span style="width:${timerPercent}%"></span></div><div class="meta"><span>До эскалации: ${call.timer} тиков</span></div>`
         : '';
-      const procedure = call.status === 'queued'
-        ? `<select data-procedure-call="${call.id}" aria-label="Регламент для ${call.scpId}"><option value="">Выберите регламент</option>${Object.entries(PROCEDURES).map(([id, label]) => `<option value="${id}" ${call.procedure === id ? 'selected' : ''}>${label}</option>`).join('')}</select>`
-        : '';
       const assignment = call.assignedTeamId
         ? `<div class="meta"><span>Отряд: ${escapeHtml(game.teams.find((team) => team.id === call.assignedTeamId)?.name || '')}</span></div>`
         : '';
       const resultClass = call.status === 'closed' ? 'success-text' : call.status === 'incident' ? 'danger-text' : '';
-      return `<article class="card call-card${selected}" data-call-id="${call.id}"><div class="card-title"><h3>${call.scpId}</h3><span class="badge ${call.type}">${callType.label}</span></div><div class="meta"><span>${PROFILES[call.profile]}</span><span class="${resultClass}">${statusLabel(call.status)}</span></div>${timer}${procedure}${assignment}<div class="meta"><span>Условия: ${escapeHtml(scp.conditions)}</span></div></article>`;
+      return `<article class="call-card${selected}" data-call-id="${call.id}"><div class="card-title"><h3>${call.scpId}</h3><span class="badge ${call.type}">${callType.label}</span></div><div class="meta"><span>${PROFILES[call.profile]}</span><span class="${resultClass}">${statusLabel(call.status)}</span></div>${timer}${assignment}</article>`;
     }).join('');
+  }
+
+  function renderCallDetail() {
+    const call = game.calls.find((item) => item.id === selectedCallId);
+    if (!call) {
+      elements.callDetail.innerHTML = '<p class="empty">Выберите вызов в очереди, чтобы увидеть требования.</p>';
+      return;
+    }
+    const scp = SCP_REGISTRY[call.scpId];
+    const callType = CALL_TYPES[call.type];
+    const assignedTeam = call.assignedTeamId
+      ? game.teams.find((team) => team.id === call.assignedTeamId)
+      : null;
+    const procedure = call.status === 'queued'
+      ? `<label class="procedure-label">Регламент<select data-procedure-call="${call.id}"><option value="">Выберите регламент</option>${Object.entries(PROCEDURES).map(([id, label]) => `<option value="${id}" ${call.procedure === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
+      : '';
+    const assignment = assignedTeam
+      ? `<div class="requirements"><strong>Отряд:</strong> ${escapeHtml(assignedTeam.name)}<br><strong>Осталось:</strong> ${assignedTeam.task?.remaining ?? 0} тиков</div>`
+      : '';
+    const knownHint = game.knowledge[call.scpId]
+      ? `<div class="meta"><span>Известный подход: ${PROCEDURES[scp.procedure]}</span></div>`
+      : '';
+    elements.callDetail.innerHTML = `<div class="detail-header"><div><p class="eyebrow">ВЫБРАННЫЙ ВЫЗОВ</p><h3>${call.scpId}</h3></div><span class="badge ${call.type}">${callType.label}</span></div><p class="detail-conditions">${escapeHtml(scp.conditions)}</p><div class="requirements"><strong>Требования:</strong> ${PROFILES[call.profile]}<br><strong>Статус:</strong> ${statusLabel(call.status)}</div>${procedure}${assignment}${knownHint}<div class="detail-footer"><span>До эскалации: ${call.status === 'queued' ? call.timer : '—'} тиков</span><span>Выберите регламент и отряд</span></div>`;
   }
 
   function renderTeams() {
@@ -85,9 +128,9 @@
       const injury = team.status === 'injured' ? `<div class="meta danger-text"><span>Восстановление: ${team.injuryTicks} тиков</span></div>` : '';
       const expertise = team.expertise.length > 0 ? team.expertise.join(', ') : 'Нет';
       const assignButton = selectedCall
-        ? `<button data-assign-team="${team.id}" ${team.status !== 'free' ? 'disabled' : ''}>Назначить${chance !== null ? ` · ${chance}%` : ''}</button>`
+        ? `<button data-assign-team="${team.id}" ${team.status !== 'free' || !selectedCall.procedure ? 'disabled' : ''}>${selectedCall.procedure ? `Назначить · ${chance}%` : 'Выберите регламент'}</button>`
         : '';
-      return `<article class="card"><div class="card-title"><h3>${escapeHtml(team.name)}</h3><span class="badge">${statusLabel(team.status)}</span></div><div class="meta"><span>${PROFILES[team.profile]}</span><span>Надёжность: ${team.reliability}</span><span>Усталость: ${team.fatigue}</span></div><div class="meta"><span>Экспертиза: ${expertise}</span></div>${task}${injury}${assignButton}</article>`;
+      return `<article class="team-card ${team.status}"><div class="team-portrait">${portrait(team)}<span class="badge">${statusLabel(team.status)}</span></div><div class="team-info"><h3>${escapeHtml(team.name)}</h3><p>${PROFILES[team.profile]}</p><div class="meta"><span>Надёжность: ${team.reliability}</span><span>Усталость: ${team.fatigue}</span></div><div class="meta"><span>Экспертиза: ${expertise}</span></div>${task}${injury}${assignButton}</div></article>`;
     }).join('');
   }
 
@@ -96,7 +139,7 @@
       const known = Boolean(game.knowledge[scpId]);
       const reading = game.activeReading?.scpId === scpId;
       const procedure = known ? PROCEDURES[scp.procedure] : 'Регламент неизвестен';
-      return `<article class="card knowledge-card"><div class="card-title"><h3>${scpId}</h3><span class="badge">${known ? 'Изучена' : 'Черновик'}</span></div><p>${escapeHtml(scp.conditions)}</p><p><strong>Подход:</strong> ${procedure}</p>${reading ? `<div class="meta">Чтение: ${game.activeReading.remaining} тиков</div>` : ''}<div class="knowledge-actions"><button data-study-scp="${scpId}" ${known || game.activeReading ? 'disabled' : ''}>Изучить · 5 тиков</button><button data-hint-scp="${scpId}" ${known ? 'disabled' : ''}>Запросить эксперта</button></div></article>`;
+      return `<article class="knowledge-card"><div class="card-title"><h3>${scpId}</h3><span class="badge">${known ? 'Изучена' : 'Черновик'}</span></div><p>${escapeHtml(scp.conditions)}</p><div class="meta"><span>Подход: ${procedure}</span></div>${reading ? `<div class="meta">Чтение: ${game.activeReading.remaining} тиков</div>` : ''}<div class="knowledge-actions"><button data-study-scp="${scpId}" ${known || game.activeReading ? 'disabled' : ''}>Изучить · 5 тиков</button><button data-hint-scp="${scpId}" ${known ? 'disabled' : ''}>Запросить эксперта</button></div></article>`;
     }).join('');
   }
 
@@ -107,6 +150,13 @@
       : '<p class="empty">Событий пока нет.</p>';
   }
 
+  function renderMusic() {
+    elements.musicToggle.textContent = music.enabled ? 'Музыка: вкл' : 'Музыка: выкл';
+    elements.musicToggle.classList.toggle('active', music.enabled);
+    elements.musicStatus.textContent = music.enabled ? '8-bit ambient // ON' : 'нажмите для запуска';
+    elements.musicVolume.value = String(Math.round(music.volume * 100));
+  }
+
   function render() {
     const incidents = game.calls.filter((call) => call.status === 'incident').length;
     elements.integrity.textContent = `${game.integrity}%`;
@@ -115,13 +165,18 @@
     elements.rating.textContent = String(game.rating);
     elements.tick.textContent = String(game.tickCount);
     elements.incidentCount.textContent = `Инциденты: ${incidents}`;
+    elements.mapIncidents.textContent = `${incidents} инцидентов`;
+    elements.mapStatus.textContent = `SITE-31 // ${game.gameOver ? 'COMPROMISED' : incidents > 0 ? 'ALERT' : 'ONLINE'}`;
+    elements.mapPanel.classList.toggle('alert', incidents > 0 || game.gameOver);
     elements.toggle.textContent = game.gameOver ? 'Игра окончена' : running ? 'Пауза' : 'Пуск';
     elements.toggle.disabled = game.gameOver;
     elements.step.disabled = game.gameOver;
     renderCalls();
+    renderCallDetail();
     renderTeams();
     renderKnowledge();
     renderLog();
+    renderMusic();
   }
 
   function stop() {
@@ -159,7 +214,7 @@
     render();
   });
 
-  elements.calls.addEventListener('change', (event) => {
+  elements.callDetail.addEventListener('change', (event) => {
     const select = event.target.closest('[data-procedure-call]');
     if (!select) {
       return;
@@ -179,9 +234,6 @@
     }
     const result = game.assign(selectedCallId, button.dataset.assignTeam);
     showMessage(result.ok ? `Отряд назначен. Шанс успеха: ${result.chance}%.` : result.error, !result.ok);
-    if (result.ok) {
-      selectedCallId = null;
-    }
     render();
   });
 
@@ -222,7 +274,10 @@
     const types = Object.keys(CALL_TYPES);
     const scpId = scpIds[Math.floor(Math.random() * scpIds.length)];
     const type = types[Math.floor(Math.random() * types.length)];
-    game.addCall(scpId, type);
+    const result = game.addCall(scpId, type);
+    if (result.ok) {
+      selectedCallId = result.call.id;
+    }
     showMessage(`Добавлен вызов ${scpId}.`);
     render();
   });
@@ -231,6 +286,21 @@
     const result = game.startRepair();
     showMessage(result.ok ? 'Инженеры начали ремонт. Бюджет: 150.' : result.error, !result.ok);
     render();
+  });
+
+  elements.musicToggle.addEventListener('click', async () => {
+    try {
+      const enabled = await music.toggle();
+      showMessage(enabled ? '8-битный эмбиент включён.' : 'Музыка выключена.');
+    } catch (error) {
+      showMessage(`Музыка недоступна: ${error.message}`, true);
+    }
+    renderMusic();
+  });
+
+  elements.musicVolume.addEventListener('input', (event) => {
+    music.setVolume(Number(event.target.value) / 100);
+    renderMusic();
   });
 
   render();

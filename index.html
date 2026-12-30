@@ -7,47 +7,108 @@
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
-    <header class="topbar">
-      <div>
-        <p class="eyebrow">Объект: Site-31</p>
-        <h1>SCP: Containment Dispatch</h1>
-      </div>
-      <div class="stats">
-        <div class="stat"><span>Integrity</span><strong id="integrity">100%</strong></div>
-        <div class="stat"><span>Бюджет</span><strong id="budget">1000</strong></div>
-        <div class="stat"><span>Рейтинг</span><strong id="rating">0</strong></div>
-        <div class="stat"><span>Тик</span><strong id="tick">0</strong></div>
-      </div>
-      <div class="controls">
-        <button id="toggle" class="primary">Пуск</button>
-        <button id="step">Тик</button>
-        <button id="new-call">Новый вызов</button>
-        <button id="repair">Ремонт · 150</button>
-      </div>
-    </header>
-    <div id="message" class="message" role="status"></div>
-    <main class="layout">
-      <section class="panel calls-panel">
-        <div class="panel-heading">
-          <h2>Очередь вызовов</h2>
-          <span id="incident-count" class="badge">Инциденты: 0</span>
+    <div class="console-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark">SCP//</span>
+          <div>
+            <p class="eyebrow">SITE-31 // CONTAINMENT NETWORK</p>
+            <h1>Containment Dispatch</h1>
+          </div>
         </div>
-        <div id="calls" class="card-list"></div>
-      </section>
-      <section class="panel teams-panel">
-        <div class="panel-heading"><h2>Отряды</h2></div>
-        <div id="teams" class="card-list"></div>
-      </section>
-      <section class="panel knowledge-panel">
-        <div class="panel-heading"><h2>База знаний SCP</h2></div>
-        <div id="knowledge" class="knowledge-grid"></div>
-      </section>
-      <section class="panel log-panel">
-        <div class="panel-heading"><h2>Журнал объекта</h2></div>
-        <div id="log" class="log"></div>
-      </section>
-    </main>
+        <div class="stats">
+          <div class="stat"><span>Integrity</span><strong id="integrity">100%</strong></div>
+          <div class="stat"><span>Бюджет</span><strong id="budget">1000</strong></div>
+          <div class="stat"><span>Рейтинг</span><strong id="rating">0</strong></div>
+          <div class="stat"><span>Тик</span><strong id="tick">0</strong></div>
+        </div>
+        <div class="header-actions">
+          <div class="controls">
+            <button id="toggle" class="primary" type="button">Пуск</button>
+            <button id="step" type="button">Тик</button>
+            <button id="new-call" type="button">Новый вызов</button>
+            <button id="repair" type="button">Ремонт · 150</button>
+          </div>
+          <div class="music-controls">
+            <button id="music-toggle" class="music-toggle" type="button">Музыка: выкл</button>
+            <label class="volume-control" for="music-volume">Громкость
+              <input id="music-volume" type="range" min="0" max="100" value="35">
+            </label>
+            <span id="music-status" class="music-status">нажмите для запуска</span>
+          </div>
+        </div>
+      </header>
+      <div id="message" class="message" role="status"></div>
+      <main class="layout">
+        <section class="panel calls-panel dossier-panel">
+          <div class="panel-heading">
+            <h2>Очередь вызовов</h2>
+            <span id="incident-count" class="badge">Инциденты: 0</span>
+          </div>
+          <div id="calls" class="card-list call-list"></div>
+        </section>
+        <section class="panel map-panel">
+          <div class="panel-heading">
+            <h2>Карта объекта</h2>
+            <span id="map-status" class="map-status">SITE-31 // ONLINE</span>
+          </div>
+          <div class="map-view">
+            <svg class="map-blueprint" viewBox="0 0 800 360" role="img" aria-label="Тактическая карта объекта Site-31">
+              <defs>
+                <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+                  <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#8de6d2" stroke-opacity=".18" stroke-width="1"/>
+                </pattern>
+              </defs>
+              <rect width="800" height="360" fill="#083b3d"/>
+              <rect width="800" height="360" fill="url(#map-grid)"/>
+              <g fill="none" stroke="#8de6d2" stroke-width="2" opacity=".68">
+                <path d="M35 70h150v82H35z M205 35h145v120H205z M380 65h110v70H380z M525 30h210v105H525z M55 190h120v120H55z M205 190h180v90H205z M420 170h120v140H420z M570 175h190v125H570z"/>
+                <path d="M185 110h20 M350 100h30 M490 85h35 M175 240h30 M385 240h35 M540 235h30"/>
+              </g>
+              <path d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#f2c14e" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+              <path d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#fff0a6" stroke-width="2" stroke-linecap="round"/>
+              <g fill="#0b2b2d" stroke="#e7dfc8" stroke-width="3">
+                <circle cx="85" cy="285" r="15"/>
+                <circle cx="375" cy="190" r="15"/>
+                <circle cx="710" cy="72" r="15"/>
+                <circle cx="540" cy="280" r="15"/>
+              </g>
+              <g fill="#e7dfc8" font-family="monospace" font-size="14" font-weight="bold">
+                <text x="48" y="320">SITE-31</text>
+                <text x="335" y="225">SCP-173</text>
+                <text x="650" y="45">SCP-682</text>
+                <text x="500" y="320">SCP-096</text>
+              </g>
+            </svg>
+            <div class="map-caption"><span>СЕКТОР 07 // ТАКТИЧЕСКИЙ РЕЖИМ</span><span id="map-incidents">0 инцидентов</span></div>
+          </div>
+          <div id="call-detail" class="call-detail dossier-inset"></div>
+        </section>
+        <section class="panel knowledge-panel dossier-panel">
+          <div class="panel-heading">
+            <h2>Требования / SCP</h2>
+            <span class="badge">БАЗА ЗНАНИЙ</span>
+          </div>
+          <div id="knowledge" class="knowledge-grid"></div>
+        </section>
+        <section class="panel teams-panel">
+          <div class="panel-heading">
+            <h2>Отряды</h2>
+            <span class="panel-note">Выберите вызов, затем назначьте отряд</span>
+          </div>
+          <div id="teams" class="team-grid"></div>
+        </section>
+        <section class="panel log-panel">
+          <div class="panel-heading">
+            <h2>Журнал объекта</h2>
+            <span class="panel-note">REAL-TIME FEED</span>
+          </div>
+          <div id="log" class="log"></div>
+        </section>
+      </main>
+    </div>
     <script src="game.js"></script>
+    <script src="music.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
