@@ -232,8 +232,11 @@
     const procedure = call.status === 'queued'
       ? `<label class="procedure-label"><span>2 · Регламент</span><select data-procedure-call="${call.id}" aria-label="Регламент для ${call.scpId}"><option value="">Выберите регламент</option>${Object.entries(PROCEDURES).map(([id, label]) => `<option value="${id}" ${call.procedure === id ? 'selected' : ''}>${label}</option>`).join('')}</select></label>`
       : '';
+    const assignmentTime = assignedTeam?.task
+      ? `<br><strong>Осталось:</strong> <span data-assignment-time="${assignedTeam.id}">—</span> тиков`
+      : '';
     const assignment = assignedTeam
-      ? `<div class="requirements"><strong>Отряд:</strong> ${escapeHtml(assignedTeam.name)}<br><strong>Осталось:</strong> <span data-assignment-time="${assignedTeam.id}">—</span> тиков</div>`
+      ? `<div class="requirements"><strong>Отряд:</strong> ${escapeHtml(assignedTeam.name)}${assignmentTime}</div>`
       : '';
     const knownHint = game.knowledge[call.scpId]
       ? `<div class="meta"><span>Известный подход: ${PROCEDURES[scp.procedure]}</span></div>`
@@ -420,6 +423,9 @@
     const result = game.setProcedure(select.dataset.procedureCall, select.value);
     if (!result.ok) {
       showMessage(result.error, true);
+      const call = game.calls.find((item) => item.id === select.dataset.procedureCall);
+      select.value = call?.procedure || '';
+      return;
     }
     render();
   });
