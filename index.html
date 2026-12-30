@@ -24,9 +24,9 @@
         </div>
         <div class="header-actions">
           <div class="controls">
-            <button id="toggle" class="primary" type="button">Пуск</button>
-            <button id="step" type="button">Тик</button>
-            <button id="new-call" type="button">Новый вызов</button>
+            <button id="toggle" class="primary" type="button">Запустить время</button>
+            <button id="step" type="button">Шаг +1 сек</button>
+            <button id="new-call" type="button">Добавить вызов</button>
             <button id="repair" type="button">Ремонт · 150</button>
           </div>
           <div class="music-controls">
@@ -34,15 +34,27 @@
             <label class="volume-control" for="music-volume">Громкость
               <input id="music-volume" type="range" min="0" max="100" value="35">
             </label>
-            <span id="music-status" class="music-status">нажмите для запуска</span>
+            <span id="music-status" class="music-status">8-bit ambient // OFF</span>
           </div>
         </div>
       </header>
       <div id="message" class="message" role="status"></div>
+      <section class="guide-panel" aria-label="Как играть">
+        <div class="guide-copy">
+          <p class="eyebrow">БЫСТРЫЙ СТАРТ</p>
+          <h2 id="guide-title">Выберите вызов</h2>
+          <p id="guide-hint" aria-live="polite">Нажмите на карточку SCP слева. Можно использовать Enter или пробел.</p>
+        </div>
+        <ol class="guide-steps">
+          <li id="guide-step-call" class="active"><span>1</span> Вызов</li>
+          <li id="guide-step-procedure"><span>2</span> Регламент</li>
+          <li id="guide-step-team"><span>3</span> Отряд</li>
+        </ol>
+      </section>
       <main class="layout">
         <section class="panel calls-panel dossier-panel">
           <div class="panel-heading">
-            <h2>Очередь вызовов</h2>
+            <h2><span class="step-number">1</span> Выберите вызов</h2>
             <span id="incident-count" class="badge">Инциденты: 0</span>
           </div>
           <div id="calls" class="card-list call-list"></div>
@@ -65,13 +77,13 @@
                 <path d="M35 70h150v82H35z M205 35h145v120H205z M380 65h110v70H380z M525 30h210v105H525z M55 190h120v120H55z M205 190h180v90H205z M420 170h120v140H420z M570 175h190v125H570z"/>
                 <path d="M185 110h20 M350 100h30 M490 85h35 M175 240h30 M385 240h35 M540 235h30"/>
               </g>
-              <path d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#f2c14e" stroke-width="9" stroke-linecap="round" opacity=".9"/>
-              <path d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#fff0a6" stroke-width="2" stroke-linecap="round"/>
+              <path class="map-route" d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#f2c14e" stroke-width="9" stroke-linecap="round" opacity=".9"/>
+              <path class="map-route-core" d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#fff0a6" stroke-width="2" stroke-linecap="round"/>
               <g fill="#0b2b2d" stroke="#e7dfc8" stroke-width="3">
-                <circle cx="85" cy="285" r="15"/>
-                <circle cx="375" cy="190" r="15"/>
-                <circle cx="710" cy="72" r="15"/>
-                <circle cx="540" cy="280" r="15"/>
+                <circle class="map-node" cx="85" cy="285" r="15"/>
+                <circle class="map-node" cx="375" cy="190" r="15"/>
+                <circle class="map-node" cx="710" cy="72" r="15"/>
+                <circle class="map-node" cx="540" cy="280" r="15"/>
               </g>
               <g fill="#e7dfc8" font-family="monospace" font-size="14" font-weight="bold">
                 <text x="48" y="320">SITE-31</text>
@@ -84,17 +96,17 @@
           </div>
           <div id="call-detail" class="call-detail dossier-inset"></div>
         </section>
-        <section class="panel knowledge-panel dossier-panel">
-          <div class="panel-heading">
-            <h2>Требования / SCP</h2>
-            <span class="badge">БАЗА ЗНАНИЙ</span>
-          </div>
+        <details id="knowledge-panel" class="panel knowledge-panel dossier-panel">
+          <summary class="panel-heading">
+            <h2>Справочник SCP</h2>
+            <span class="badge">Открыть / закрыть</span>
+          </summary>
           <div id="knowledge" class="knowledge-grid"></div>
-        </section>
+        </details>
         <section class="panel teams-panel">
           <div class="panel-heading">
-            <h2>Отряды</h2>
-            <span class="panel-note">Выберите вызов, затем назначьте отряд</span>
+            <h2><span class="step-number">3</span> Назначьте отряд</h2>
+            <span id="teams-note" class="panel-note">Сначала выберите вызов</span>
           </div>
           <div id="teams" class="team-grid"></div>
         </section>
