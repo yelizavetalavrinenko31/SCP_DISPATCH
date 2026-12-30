@@ -1,0 +1,9 @@
+{
+  "name": "scp-dispatch",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Прототип диспетчерской консоли SCP: Containment Dispatch",
+  "scripts": {
+    "test": "node --test tests/game.test.js"
+  }
+}

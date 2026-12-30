@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SCP: Containment Dispatch</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">Объект: Site-31</p>
+        <h1>SCP: Containment Dispatch</h1>
+      </div>
+      <div class="stats">
+        <div class="stat"><span>Integrity</span><strong id="integrity">100%</strong></div>
+        <div class="stat"><span>Бюджет</span><strong id="budget">1000</strong></div>
+        <div class="stat"><span>Рейтинг</span><strong id="rating">0</strong></div>
+        <div class="stat"><span>Тик</span><strong id="tick">0</strong></div>
+      </div>
+      <div class="controls">
+        <button id="toggle" class="primary">Пуск</button>
+        <button id="step">Тик</button>
+        <button id="new-call">Новый вызов</button>
+        <button id="repair">Ремонт · 150</button>
+      </div>
+    </header>
+    <div id="message" class="message" role="status"></div>
+    <main class="layout">
+      <section class="panel calls-panel">
+        <div class="panel-heading">
+          <h2>Очередь вызовов</h2>
+          <span id="incident-count" class="badge">Инциденты: 0</span>
+        </div>
+        <div id="calls" class="card-list"></div>
+      </section>
+      <section class="panel teams-panel">
+        <div class="panel-heading"><h2>Отряды</h2></div>
+        <div id="teams" class="card-list"></div>
+      </section>
+      <section class="panel knowledge-panel">
+        <div class="panel-heading"><h2>База знаний SCP</h2></div>
+        <div id="knowledge" class="knowledge-grid"></div>
+      </section>
+      <section class="panel log-panel">
+        <div class="panel-heading"><h2>Журнал объекта</h2></div>
+        <div id="log" class="log"></div>
+      </section>
+    </main>
+    <script src="game.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>

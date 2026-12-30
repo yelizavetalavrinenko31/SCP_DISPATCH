@@ -1,0 +1,111 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { DispatchGame, SCP_REGISTRY } = require('../game.js');
+
+function sequence(values) {
+  let index = 0;
+  return () => values[Math.min(index++, values.length - 1)];
+}
+
+test('correct procedure and expertise give the highest chance', () => {
+  const game = new DispatchGame({ random: () => 0 });
+  const { call } = game.addCall('SCP-173');
+  game.setProcedure(call.id, 'mirror');
+  assert.equal(game.getSuccessChance(call.id, 'team-1'), 98);
+});
+
+test('wrong procedure and wrong profile reduce chance', () => {
+  const game = new DispatchGame({ random: () => 0 });
+  const { call } = game.addCall('SCP-173');
+  game.setProcedure(call.id, 'quiet');
+  assert.equal(game.getSuccessChance(call.id, 'team-1'), 75);
+  game.setProcedure(call.id, 'mirror');
+  assert.equal(game.getSuccessChance(call.id, 'team-2'), 70);
+});
+
+test('assignment requires a procedure and a free team', () => {
+  const game = new DispatchGame({ random: () => 0 });
+  const { call } = game.addCall('SCP-173');
+  assert.equal(game.assign(call.id, 'team-1').ok, false);
+  game.setProcedure(call.id, 'mirror');
+  assert.equal(game.assign(call.id, 'team-1').ok, true);
+  assert.equal(game.assign(call.id, 'team-1').ok, false);
+});
+
+test('successful mission closes call and adds rating', () => {
+  const game = new DispatchGame({ random: () => 0 });
+  const { call } = game.addCall('SCP-173', 'routine');
+  game.setProcedure(call.id, 'mirror');
+  game.assign(call.id, 'team-1');
+  for (let index = 0; index < 5; index += 1) {
+    game.tick();
+  }
+  assert.equal(call.status, 'closed');
+  assert.equal(game.rating, 10);
+  assert.equal(game.integrity, 100);
+  assert.equal(game.teams.find((team) => team.id === 'team-1').fatigue, 1);
+});
+
+test('failed mission creates incident and damage', () => {
+  const game = new DispatchGame({ random: sequence([0, 0.99, 0.99]) });
+  const { call } = game.addCall('SCP-173', 'routine');
+  game.setProcedure(call.id, 'mirror');
+  game.assign(call.id, 'team-1');
+  for (let index = 0; index < 5; index += 1) {
+    game.tick();
+  }
+  assert.equal(call.status, 'incident');
+  assert.equal(game.integrity, 94);
+});
+
+test('expired critical call causes breach and integrity drain', () => {
+  const game = new DispatchGame({ random: () => 0.5 });
+  const { call } = game.addCall('SCP-682', 'critical');
+  call.timer = 1;
+  game.tick();
+  assert.equal(call.status, 'incident');
+  assert.equal(game.integrity, 89);
+});
+
+test('expert hint requires a free specialist', () => {
+  const game = new DispatchGame();
+  const hint = game.requestHint('SCP-682');
+  assert.equal(hint.ok, true);
+  assert.equal(hint.procedure, SCP_REGISTRY['SCP-682'].procedure);
+  game.teams.find((team) => team.id === 'team-2').status = 'busy';
+  game.knowledge = {};
+  assert.equal(game.requestHint('SCP-682').ok, false);
+});
+
+test('reading documentation takes five ticks', () => {
+  const game = new DispatchGame();
+  assert.equal(game.startStudy('SCP-096').ok, true);
+  for (let index = 0; index < 4; index += 1) {
+    game.tick();
+  }
+  assert.equal(game.knowledge['SCP-096'], undefined);
+  game.tick();
+  assert.equal(game.knowledge['SCP-096'], true);
+});
+
+test('repair costs budget and restores integrity', () => {
+  const game = new DispatchGame();
+  game.integrity = 50;
+  assert.equal(game.startRepair().ok, true);
+  assert.equal(game.budget, 850);
+  for (let index = 0; index < 10; index += 1) {
+    game.tick();
+  }
+  assert.equal(game.integrity, 70);
+  assert.equal(game.teams.find((team) => team.id === 'team-2').status, 'free');
+});
+
+test('zero integrity ends the game', () => {
+  const game = new DispatchGame();
+  const { call } = game.addCall('SCP-173');
+  call.status = 'incident';
+  game.integrity = 1;
+  game.tick();
+  assert.equal(game.integrity, 0);
+  assert.equal(game.gameOver, true);
+});
