@@ -737,6 +737,14 @@ h3 {
   background: var(--red);
 }
 
+.map-panel.secured {
+  border-color: var(--mint);
+}
+
+.map-panel.secured .map-status {
+  color: var(--mint);
+}
+
 .map-panel.alert {
   border-color: var(--red);
 }
@@ -854,6 +862,10 @@ h3 {
 
 .danger-text {
   color: var(--red) !important;
+}
+
+.operations-bar [hidden] {
+  display: none;
 }
 
 .operations-bar {

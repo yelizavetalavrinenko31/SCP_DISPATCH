@@ -185,11 +185,13 @@
       this.autoSpawn = options.autoSpawn === true;
       this.events = options.events === true;
       this.defaultProcedure = options.defaultProcedure || null;
+      this.targetRating = options.targetRating || 200;
       this.tickCount = 0;
       this.integrity = 100;
       this.budget = 1000;
       this.rating = 0;
       this.gameOver = false;
+      this.gameWon = false;
       this.calls = [];
       this.nextCallId = 1;
       this.knowledge = {};
@@ -208,6 +210,13 @@
 
     logEvent(message) {
       this.log.push(`[${formatTime(this.tickCount)}] ${message}`);
+    }
+
+    checkVictory() {
+      if (!this.gameWon && !this.gameOver && this.rating >= this.targetRating) {
+        this.gameWon = true;
+        this.logEvent(`Цель выполнена: рейтинг ${this.rating}/${this.targetRating}. Site-31 удержан.`);
+      }
     }
 
     getActiveCalls(scpId) {
@@ -240,6 +249,9 @@
       if (!SCP_REGISTRY[scpId] || !CALL_TYPES[type]) {
         return { ok: false, error: 'Неизвестная SCP или тип вызова' };
       }
+      if (this.gameOver || this.gameWon) {
+        return { ok: false, error: 'Игра завершена' };
+      }
       if (this.getActiveCall(scpId)) {
         return { ok: false, error: `${scpId} уже имеет активный вызов` };
       }
@@ -265,6 +277,9 @@
 
     setProcedure(callId, procedure) {
       const call = this.calls.find((item) => item.id === callId);
+      if (this.gameOver || this.gameWon) {
+        return { ok: false, error: 'Игра завершена' };
+      }
       if (!call || !['queued', 'incident'].includes(call.status) || !PROCEDURES[procedure]) {
         return { ok: false, error: 'Нельзя изменить регламент этого вызова' };
       }
@@ -298,6 +313,9 @@
     assign(callId, teamId) {
       const call = this.calls.find((item) => item.id === callId);
       const team = this.teams.find((item) => item.id === teamId);
+      if (this.gameOver || this.gameWon) {
+        return { ok: false, error: 'Игра завершена' };
+      }
       if (!call || !['queued', 'incident'].includes(call.status)) {
         return { ok: false, error: 'Вызов недоступен для назначения' };
       }
@@ -313,6 +331,7 @@
       const location = SCP_REGISTRY[call.scpId].location;
       call.status = 'assigned';
       call.assignedTeamId = team.id;
+      call.event = null;
       team.status = 'busy';
       team.location = location;
       team.task = {
@@ -330,6 +349,9 @@
     }
 
     requestHint(scpId) {
+      if (this.gameOver || this.gameWon) {
+        return { ok: false, error: 'Игра завершена' };
+      }
       if (!SCP_REGISTRY[scpId]) {
         return { ok: false, error: 'Неизвестная SCP' };
       }
@@ -343,6 +365,9 @@
     }
 
     startStudy(scpId) {
+      if (this.gameOver || this.gameWon) {
+        return { ok: false, error: 'Игра завершена' };
+      }
       if (!SCP_REGISTRY[scpId]) {
         return { ok: false, error: 'Неизвестная SCP' };
       }
@@ -358,6 +383,9 @@
     }
 
     startRepair() {
+      if (this.gameOver || this.gameWon) {
+        return { ok: false, error: 'Игра завершена' };
+      }
       const engineer = this.teams.find((team) => team.profile === 'engineering' && team.status === 'free');
       if (!engineer) {
         return { ok: false, error: 'Свободных инженеров нет' };
@@ -411,6 +439,9 @@
     }
 
     spawnCall() {
+      if (this.gameOver || this.gameWon) {
+        return { ok: false, error: 'Игра завершена' };
+      }
       const scpIds = Object.keys(SCP_REGISTRY).filter((scpId) => !this.getActiveCall(scpId));
       if (scpIds.length === 0) {
         return { ok: false, error: 'Все объекты уже имеют активные вызовы' };
@@ -422,7 +453,7 @@
     }
 
     tick() {
-      if (this.gameOver) {
+      if (this.gameOver || this.gameWon) {
         return;
       }
       this.tickCount += 1;
@@ -488,7 +519,9 @@
         this.integrity = 0;
         this.gameOver = true;
         this.logEvent('Объект скомпрометирован');
+        return;
       }
+      this.checkVictory();
     }
   }
 

@@ -17,6 +17,7 @@
     toggle: document.getElementById('toggle'),
     newCall: document.getElementById('new-call'),
     repair: document.getElementById('repair'),
+    restart: document.getElementById('restart'),
     mapPanel: document.querySelector('.map-panel'),
     mapStatus: document.getElementById('map-status'),
     mapIncidents: document.getElementById('map-incidents'),
@@ -162,16 +163,22 @@
 
   function renderStats() {
     const incidents = game.getActiveCalls().filter((call) => call.status === 'incident').length;
+    const finished = game.gameOver || game.gameWon;
     setText(elements.integrity, `${game.integrity}%`);
     elements.integrity.classList.toggle('danger-text', game.integrity <= 30);
     setText(elements.budget, game.budget);
-    setText(elements.rating, game.rating);
+    setText(elements.rating, `${game.rating} / ${game.targetRating}`);
     setText(elements.incidentCount, `Инциденты: ${incidents}`);
     setText(elements.mapIncidents, `${incidents} инцидентов`);
-    setText(elements.mapStatus, `SITE-31 // ${game.gameOver ? 'COMPROMISED' : incidents > 0 ? 'ALERT' : 'ONLINE'}`);
+    setText(elements.mapStatus, `SITE-31 // ${game.gameOver ? 'COMPROMISED' : game.gameWon ? 'SECURED' : incidents > 0 ? 'ALERT' : 'ONLINE'}`);
     elements.mapPanel.classList.toggle('alert', incidents > 0 || game.gameOver);
-    setText(elements.toggle, game.gameOver ? 'Завершена' : running ? 'Пауза' : 'Продолжить');
-    elements.toggle.disabled = game.gameOver;
+    elements.mapPanel.classList.toggle('secured', game.gameWon);
+    const toggleLabel = game.gameWon ? 'Победа' : game.gameOver ? 'Завершена' : running ? 'Пауза' : 'Продолжить';
+    setText(elements.toggle, toggleLabel);
+    elements.toggle.disabled = finished;
+    elements.newCall.disabled = finished;
+    elements.repair.disabled = finished;
+    elements.restart.hidden = !finished;
   }
 
   function renderCalls() {
@@ -318,7 +325,8 @@
     }
     const call = game.getActiveCall(selectedScpId);
     const status = game.getScpStatus(selectedScpId);
-    const canOperate = Boolean(call && ['queued', 'incident'].includes(call.status));
+    const finished = game.gameOver || game.gameWon;
+    const canOperate = !finished && Boolean(call && ['queued', 'incident'].includes(call.status));
     const assignedTeam = call?.status === 'assigned' && call.assignedTeamId
       ? game.teams.find((team) => team.id === call.assignedTeamId)
       : null;
@@ -342,7 +350,9 @@
         : '<p class="danger-text">Инцидент активен — нужна срочная операция</p>'
       : '';
     let operation = '';
-    if (canOperate) {
+    if (finished) {
+      operation = `<div class="dossier-empty"><div><p class="eyebrow">${game.gameWon ? 'SITE SECURED' : 'SITE COMPROMISED'}</p><h3>${game.gameWon ? 'Site-31 удержан' : 'Объект скомпрометирован'}</h3><p>${game.gameWon ? 'Цель выполнена. Можно начать новую попытку.' : 'Целостность объекта потеряна. Можно начать новую попытку.'}</p></div></div>`;
+    } else if (canOperate) {
       const teams = game.teams.map((team) => {
         const chance = game.getSuccessChance(call.id, team.id);
         const disabled = team.status !== 'free' || !call.procedure;
@@ -476,7 +486,7 @@
   }
 
   function start() {
-    if (game.gameOver || running) {
+    if (game.gameOver || game.gameWon || running) {
       return;
     }
     running = true;
@@ -487,9 +497,9 @@
         const latest = game.log[game.log.length - 1].replace(/^\[[^\]]+\]\s*/, '');
         showMessage(latest, /Провал|Просрочка|инцидент|скомпрометирован/i.test(latest));
       }
-      if (game.gameOver) {
+      if (game.gameOver || game.gameWon) {
         stop();
-        showMessage('Объект скомпрометирован. Прототип завершён.', true);
+        showMessage(game.gameWon ? 'Цель выполнена: Site-31 удержан!' : 'Объект скомпрометирован. Игра завершена.', game.gameOver);
       }
       render();
     }, 1000);
@@ -613,6 +623,10 @@
     const result = game.startRepair();
     showMessage(result.ok ? 'Инженеры выехали в мастерскую. Бюджет: 150.' : result.error, !result.ok);
     render();
+  });
+
+  elements.restart.addEventListener('click', () => {
+    window.location.reload();
   });
 
   elements.musicToggle.addEventListener('click', async () => {

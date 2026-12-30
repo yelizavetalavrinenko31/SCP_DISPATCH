@@ -247,3 +247,21 @@ test('mission events add a story beat and modify the success chance', () => {
   assert.match(call.event, /Отражение/);
   assert.equal(team.task.chance, 80);
 });
+
+test('reaching the target rating wins and stops the simulation', () => {
+  const game = new DispatchGame({ random: () => 0, targetRating: 10 });
+  const { call } = game.addCall('SCP-173', 'routine');
+  game.setProcedure(call.id, 'mirror');
+  assert.equal(game.assign(call.id, 'team-1').ok, true);
+  for (let index = 0; index < 5; index += 1) {
+    game.tick();
+  }
+  assert.equal(game.rating, 10);
+  assert.equal(game.gameWon, true);
+  assert.equal(game.gameOver, false);
+  const finishedTick = game.tickCount;
+  game.tick();
+  assert.equal(game.tickCount, finishedTick);
+  assert.equal(game.addCall('SCP-096').ok, false);
+  assert.equal(game.assign(call.id, 'team-1').ok, false);
+});
