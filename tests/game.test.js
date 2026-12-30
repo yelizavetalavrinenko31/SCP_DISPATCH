@@ -109,3 +109,29 @@ test('zero integrity ends the game', () => {
   assert.equal(game.integrity, 0);
   assert.equal(game.gameOver, true);
 });
+
+test('fatigue reduces success chance', () => {
+  const game = new DispatchGame();
+  const { call } = game.addCall('SCP-173');
+  game.setProcedure(call.id, 'mirror');
+  assert.equal(game.getSuccessChance(call.id, 'team-1'), 98);
+  game.teams.find((team) => team.id === 'team-1').fatigue = 3;
+  assert.equal(game.getSuccessChance(call.id, 'team-1'), 95);
+});
+
+test('injured team recovers after thirty ticks', () => {
+  const game = new DispatchGame({ random: sequence([0, 0.99, 0]) });
+  const { call } = game.addCall('SCP-173');
+  game.setProcedure(call.id, 'mirror');
+  game.assign(call.id, 'team-1');
+  for (let index = 0; index < 5; index += 1) {
+    game.tick();
+  }
+  const team = game.teams.find((item) => item.id === 'team-1');
+  assert.equal(team.status, 'injured');
+  for (let index = 0; index < 30; index += 1) {
+    game.tick();
+  }
+  assert.equal(team.status, 'free');
+  assert.equal(team.reliability, 85);
+});
