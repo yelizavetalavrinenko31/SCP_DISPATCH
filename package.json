@@ -4,6 +4,6 @@
   "private": true,
   "description": "Прототип диспетчерской консоли SCP: Containment Dispatch",
   "scripts": {
-    "test": "node --test tests/game.test.js"
+    "test": "node --test tests/*.test.js"
   }
 }
