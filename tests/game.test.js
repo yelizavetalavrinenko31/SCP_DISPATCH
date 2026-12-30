@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { DispatchGame, SCP_REGISTRY } = require('../game.js');
+const { DispatchGame, LOCATIONS, SCP_REGISTRY } = require('../game.js');
 
 function sequence(values) {
   let index = 0;
@@ -64,6 +64,7 @@ test('expired critical call causes breach and integrity drain', () => {
   call.timer = 1;
   game.tick();
   assert.equal(call.status, 'incident');
+  assert.equal(game.getScpStatus('SCP-682'), 'incident');
   assert.equal(game.integrity, 89);
 });
 
@@ -134,4 +135,67 @@ test('injured team recovers after thirty ticks', () => {
   }
   assert.equal(team.status, 'free');
   assert.equal(team.reliability, 85);
+});
+
+test('registry gives every SCP a unique location and scientist', () => {
+  const entries = Object.entries(SCP_REGISTRY);
+  assert.equal(new Set(entries.map(([, scp]) => scp.location)).size, entries.length);
+  assert.equal(new Set(entries.map(([, scp]) => scp.scientist)).size, entries.length);
+  for (const [, scp] of entries) {
+    assert.ok(LOCATIONS[scp.location]);
+    assert.ok(scp.lore.length > 0);
+  }
+});
+
+test('an SCP cannot have two active calls', () => {
+  const game = new DispatchGame();
+  const { call } = game.addCall('SCP-173');
+  assert.equal(game.addCall('SCP-173', 'critical').ok, false);
+  assert.equal(game.getActiveCalls('SCP-173').length, 1);
+  call.status = 'closed';
+  assert.equal(game.addCall('SCP-173').ok, true);
+});
+
+test('spawnCall skips occupied SCPs and reports an empty registry', () => {
+  const game = new DispatchGame({ random: () => 0 });
+  const first = game.spawnCall();
+  assert.equal(first.ok, true);
+  assert.equal(first.call.scpId, 'SCP-173');
+  for (const scpId of Object.keys(SCP_REGISTRY).slice(1)) {
+    assert.equal(game.addCall(scpId).ok, true);
+  }
+  assert.equal(game.spawnCall().ok, false);
+  game.calls.find((call) => call.scpId === 'SCP-391').status = 'closed';
+  const next = game.spawnCall();
+  assert.equal(next.ok, true);
+  assert.equal(next.call.scpId, 'SCP-391');
+});
+
+test('assignment moves a team to the SCP and completion returns it to base', () => {
+  const game = new DispatchGame({ random: () => 0 });
+  const { call } = game.addCall('SCP-173');
+  assert.equal(game.getScpStatus(call.scpId), 'queued');
+  game.setProcedure(call.id, 'mirror');
+  assert.equal(game.assign(call.id, 'team-1').ok, true);
+  const team = game.teams.find((item) => item.id === 'team-1');
+  assert.equal(team.location, 'containment-a');
+  assert.equal(game.getScpStatus(call.scpId), 'assigned');
+  for (let index = 0; index < 5; index += 1) {
+    game.tick();
+  }
+  assert.equal(call.status, 'closed');
+  assert.equal(game.getScpStatus(call.scpId), 'contained');
+  assert.equal(team.location, 'base');
+});
+
+test('repair sends engineers to the workshop and back', () => {
+  const game = new DispatchGame();
+  game.integrity = 50;
+  assert.equal(game.startRepair().ok, true);
+  const engineer = game.teams.find((team) => team.profile === 'engineering');
+  assert.equal(engineer.location, 'workshop');
+  for (let index = 0; index < 10; index += 1) {
+    game.tick();
+  }
+  assert.equal(engineer.location, 'base');
 });

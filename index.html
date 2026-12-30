@@ -43,7 +43,7 @@
         <div class="guide-copy">
           <p class="eyebrow">БЫСТРЫЙ СТАРТ</p>
           <h2 id="guide-title">Выберите вызов</h2>
-          <p id="guide-hint" aria-live="polite">Нажмите на карточку SCP слева. Можно использовать Enter или пробел.</p>
+          <p id="guide-hint" aria-live="polite">Нажмите на карточку SCP слева или объект на карте. Можно использовать Enter или пробел.</p>
         </div>
         <ol class="guide-steps">
           <li id="guide-step-call" class="active"><span>1</span> Вызов</li>
@@ -65,35 +65,47 @@
             <span id="map-status" class="map-status">SITE-31 // ONLINE</span>
           </div>
           <div class="map-view">
-            <svg class="map-blueprint" viewBox="0 0 800 360" role="img" aria-label="Тактическая карта объекта Site-31">
+            <svg class="map-blueprint" viewBox="0 0 800 360" preserveAspectRatio="none" role="img" aria-label="Тактическая карта объекта Site-31">
               <defs>
                 <pattern id="map-grid" width="32" height="32" patternUnits="userSpaceOnUse">
                   <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#8de6d2" stroke-opacity=".18" stroke-width="1"/>
                 </pattern>
+                <linearGradient id="map-background" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#0b4748"/>
+                  <stop offset="1" stop-color="#062c30"/>
+                </linearGradient>
               </defs>
-              <rect width="800" height="360" fill="#083b3d"/>
+              <rect width="800" height="360" fill="url(#map-background)"/>
               <rect width="800" height="360" fill="url(#map-grid)"/>
-              <g fill="none" stroke="#8de6d2" stroke-width="2" opacity=".68">
+              <g fill="none" stroke="#8de6d2" stroke-width="2" opacity=".62">
                 <path d="M35 70h150v82H35z M205 35h145v120H205z M380 65h110v70H380z M525 30h210v105H525z M55 190h120v120H55z M205 190h180v90H205z M420 170h120v140H420z M570 175h190v125H570z"/>
+                <path d="M45 80h130v62H45z M215 45h125v100H215z M390 75h90v50h-90z M535 40h190v85H535z M65 200h100v100H65z M215 200h160v70H215z M430 180h100v120H430z M580 185h170v105H580z" opacity=".35"/>
                 <path d="M185 110h20 M350 100h30 M490 85h35 M175 240h30 M385 240h35 M540 235h30"/>
               </g>
-              <path class="map-route" d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#f2c14e" stroke-width="9" stroke-linecap="round" opacity=".9"/>
-              <path class="map-route-core" d="M85 285 C210 260 235 165 375 190 S565 115 710 72" fill="none" stroke="#fff0a6" stroke-width="2" stroke-linecap="round"/>
-              <g fill="#0b2b2d" stroke="#e7dfc8" stroke-width="3">
-                <circle class="map-node" cx="85" cy="285" r="15"/>
-                <circle class="map-node" cx="375" cy="190" r="15"/>
-                <circle class="map-node" cx="710" cy="72" r="15"/>
-                <circle class="map-node" cx="540" cy="280" r="15"/>
+              <g stroke="#f2c14e" stroke-width="2" opacity=".32">
+                <path d="M42 157l18-18 M62 157l18-18 M82 157l18-18 M102 157l18-18 M122 157l18-18 M142 157l18-18"/>
+                <path d="M580 145l18-18 M600 145l18-18 M620 145l18-18 M640 145l18-18 M660 145l18-18"/>
               </g>
-              <g fill="#e7dfc8" font-family="monospace" font-size="14" font-weight="bold">
-                <text x="48" y="320">SITE-31</text>
-                <text x="335" y="225">SCP-173</text>
-                <text x="650" y="45">SCP-682</text>
-                <text x="500" y="320">SCP-096</text>
+              <g fill="#9fc9bd" font-family="monospace" font-size="11" letter-spacing="2" opacity=".7">
+                <text x="35" y="45">SITE-31 / SECTOR 07</text>
+                <text x="610" y="345">CONTAINMENT NETWORK</text>
+              </g>
+              <g transform="translate(755 55)" fill="none" stroke="#f2c14e" stroke-width="2" opacity=".8">
+                <circle r="18"/>
+                <path d="M0-25V25M-25 0H25M0-18l6 18-6 18-6-18Z" fill="#f2c14e" fill-opacity=".25"/>
+                <text x="-4" y="-29" fill="#f2c14e" stroke="none" font-family="monospace" font-size="11">N</text>
               </g>
             </svg>
-            <div class="map-caption"><span>СЕКТОР 07 // ТАКТИЧЕСКИЙ РЕЖИМ</span><span id="map-incidents">0 инцидентов</span></div>
+            <div id="map-objects" class="map-objects"></div>
           </div>
+          <div class="map-caption"><span>СЕКТОР 07 // ТАКТИЧЕСКИЙ РЕЖИМ</span><span id="map-incidents">0 инцидентов</span></div>
+          <div class="map-legend" aria-label="Обозначения статусов">
+            <span><i class="legend-dot contained"></i>Содержится</span>
+            <span><i class="legend-dot queued"></i>В очереди</span>
+            <span><i class="legend-dot assigned"></i>Отряд выехал</span>
+            <span><i class="legend-dot incident"></i>Инцидент</span>
+          </div>
+          <div id="map-info" class="map-info dossier-inset"></div>
           <div id="call-detail" class="call-detail dossier-inset"></div>
         </section>
         <details id="knowledge-panel" class="panel knowledge-panel dossier-panel">

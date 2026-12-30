@@ -1,5 +1,5 @@
 (function () {
-  const { DispatchGame, PROFILES, PROCEDURES, SCP_REGISTRY, CALL_TYPES } = window.SCPDispatch;
+  const { DispatchGame, PROFILES, PROCEDURES, LOCATIONS, SCP_REGISTRY, CALL_TYPES } = window.SCPDispatch;
   const game = new DispatchGame({ autoSpawn: true });
   game.addCall('SCP-173', 'routine');
   game.addCall('SCP-096', 'urgent');
@@ -25,6 +25,8 @@
     mapPanel: document.querySelector('.map-panel'),
     mapStatus: document.getElementById('map-status'),
     mapIncidents: document.getElementById('map-incidents'),
+    mapObjects: document.getElementById('map-objects'),
+    mapInfo: document.getElementById('map-info'),
     musicToggle: document.getElementById('music-toggle'),
     musicVolume: document.getElementById('music-volume'),
     musicStatus: document.getElementById('music-status'),
@@ -39,6 +41,8 @@
   const music = new window.SCPMusic.ChiptuneAmbient({ volume: 0.35 });
   const htmlCache = new WeakMap();
   let selectedCallId = null;
+  let selectedScpId = 'SCP-173';
+  let mapStructureKey = '';
   let running = false;
   let intervalId = null;
 
@@ -87,8 +91,9 @@
 
   function statusLabel(status) {
     const labels = {
+      contained: 'Содержится',
       queued: 'В очереди',
-      assigned: 'Выполняется',
+      assigned: 'Отряд выехал',
       closed: 'Локализована',
       incident: 'Инцидент',
       free: 'Свободен',
@@ -138,7 +143,7 @@
   function renderGuide() {
     const call = game.calls.find((item) => item.id === selectedCallId);
     let title = 'Выберите вызов';
-    let hint = 'Нажмите на карточку SCP слева. Можно использовать Enter или пробел.';
+    let hint = 'Нажмите на карточку SCP слева или объект на карте. Можно использовать Enter или пробел.';
     let teamsNote = 'Сначала выберите вызов';
     let callState = 'active';
     let procedureState = '';
@@ -199,21 +204,23 @@
   }
 
   function renderCalls() {
-    if (game.calls.length === 0) {
-      setHtml(elements.calls, '<p class="empty">Очередь пуста.</p>');
+    const calls = game.getActiveCalls();
+    if (calls.length === 0) {
+      setHtml(elements.calls, '<p class="empty">Активных вызов нет. Добавьте вызов или выберите объект на карте.</p>');
       return;
     }
-    const html = game.calls.map((call) => {
+    const html = calls.map((call) => {
       const callType = CALL_TYPES[call.type];
+      const scp = SCP_REGISTRY[call.scpId];
       const selected = call.id === selectedCallId;
       const timer = call.status === 'queued'
         ? `<div class="timer" data-call-timer-container="${call.id}"><span data-call-timer-bar="${call.id}"></span></div><div class="meta"><span data-call-timer="${call.id}">—</span></div>`
         : '';
-      const assignment = call.assignedTeamId
+      const assignment = call.status === 'assigned' && call.assignedTeamId
         ? `<div class="meta"><span>Отряд: ${escapeHtml(game.teams.find((team) => team.id === call.assignedTeamId)?.name || '')}</span></div>`
         : '';
-      const resultClass = call.status === 'closed' ? 'success-text' : call.status === 'incident' ? 'danger-text' : '';
-      return `<article class="call-card${selected ? ' selected' : ''}" data-call-id="${call.id}" tabindex="0" role="button" aria-pressed="${selected}" aria-label="Выбрать вызов ${call.scpId}"><div class="card-title"><h3>${call.scpId}</h3><span class="badge ${call.type}">${callType.label}</span></div><div class="meta"><span>${PROFILES[call.profile]}</span><span class="${resultClass}">${statusLabel(call.status)}</span></div>${timer}${assignment}</article>`;
+      const resultClass = call.status === 'incident' ? 'danger-text' : '';
+      return `<article class="call-card${selected ? ' selected' : ''}" data-call-id="${call.id}" tabindex="0" role="button" aria-pressed="${selected}" aria-label="Выбрать вызов ${call.scpId}"><div class="card-title"><h3>${call.scpId}</h3><span class="badge ${call.type}">${callType.label}</span></div><div class="meta"><span>${PROFILES[call.profile]}</span><span>${escapeHtml(LOCATIONS[scp.location].name)}</span><span class="${resultClass}">${statusLabel(call.status)}</span></div>${timer}${assignment}</article>`;
     }).join('');
     setHtml(elements.calls, html);
   }
@@ -226,7 +233,7 @@
     }
     const scp = SCP_REGISTRY[call.scpId];
     const callType = CALL_TYPES[call.type];
-    const assignedTeam = call.assignedTeamId
+    const assignedTeam = call.status === 'assigned' && call.assignedTeamId
       ? game.teams.find((team) => team.id === call.assignedTeamId)
       : null;
     const procedure = call.status === 'queued'
@@ -280,7 +287,7 @@
       const assignButton = selectedCall
         ? `<button data-assign-team="${team.id}" ${team.status !== 'free' ? 'disabled' : ''}>${team.status !== 'free' ? statusLabel(team.status) : selectedCall.procedure ? `Назначить · ${chance}%` : 'Назначить'}</button>`
         : '';
-      return `<article class="team-card ${team.status}${recommended ? ' recommended' : ''}"><div class="team-portrait">${portrait(team)}<span class="badge">${statusLabel(team.status)}</span></div><div class="team-info"><h3>${escapeHtml(team.name)}</h3><p>${PROFILES[team.profile]}</p><div class="meta"><span>Надёжность: ${team.reliability}</span><span>Усталость: ${team.fatigue}</span></div><div class="meta"><span>Экспертиза: ${expertise}</span></div>${task}${injury}${recommended ? '<span class="recommendation">Лучший шанс</span>' : ''}${assignButton}</div></article>`;
+      return `<article class="team-card ${team.status}${recommended ? ' recommended' : ''}"><div class="team-portrait">${portrait(team)}<span class="badge">${statusLabel(team.status)}</span></div><div class="team-info"><h3>${escapeHtml(team.name)}</h3><p>${PROFILES[team.profile]}</p><div class="meta team-location"><span>Где: ${escapeHtml(LOCATIONS[team.location]?.name || LOCATIONS.base.name)}</span></div><div class="meta"><span>Надёжность: ${team.reliability}</span><span>Усталость: ${team.fatigue}</span></div><div class="meta"><span>Экспертиза: ${expertise}</span></div>${task}${injury}${recommended ? '<span class="recommendation">Лучший шанс</span>' : ''}${assignButton}</div></article>`;
     }).join('');
     setHtml(elements.teams, html);
   }
@@ -292,9 +299,137 @@
         ? `<div class="meta">Чтение: <span data-reading-time="${scpId}">—</span> тиков</div>`
         : '';
       const procedure = known ? PROCEDURES[scp.procedure] : 'Регламент неизвестен';
-      return `<article class="knowledge-card"><div class="card-title"><h3>${scpId}</h3><span class="badge">${known ? 'Изучена' : 'Черновик'}</span></div><p>${escapeHtml(scp.conditions)}</p><div class="meta"><span>Подход: ${procedure}</span></div>${reading}<div class="knowledge-actions"><button data-study-scp="${scpId}" ${known || game.activeReading ? 'disabled' : ''}>Изучить · 5 тиков</button><button data-hint-scp="${scpId}" ${known ? 'disabled' : ''}>Запросить эксперта</button></div></article>`;
+      return `<article class="knowledge-card"><div class="card-title"><h3>${scpId} · ${escapeHtml(scp.name)}</h3><span class="badge">${known ? 'Изучена' : 'Черновик'}</span></div><p class="knowledge-lore">${escapeHtml(scp.lore)}</p><p>${escapeHtml(scp.conditions)}</p><div class="meta"><span>${escapeHtml(LOCATIONS[scp.location].name)}</span><span>${escapeHtml(scp.scientist)}</span></div><div class="meta"><span>Подход: ${procedure}</span></div>${reading}<div class="knowledge-actions"><button data-study-scp="${scpId}" ${known || game.activeReading ? 'disabled' : ''}>Изучить · 5 тиков</button><button data-hint-scp="${scpId}" ${known ? 'disabled' : ''}>Запросить эксперта</button></div></article>`;
     }).join('');
     setHtml(elements.knowledge, html);
+  }
+
+  function mapQuery(selector) {
+    if (elements.mapObjects && typeof elements.mapObjects.querySelector === 'function') {
+      return elements.mapObjects.querySelector(selector);
+    }
+    return query(selector);
+  }
+
+  function setMapText(selector, value) {
+    const node = mapQuery(selector);
+    const text = String(value);
+    if (node && node.textContent !== text) {
+      node.textContent = text;
+    }
+  }
+
+  function setExclusiveClass(node, classNames, nextClass) {
+    if (!node?.classList) {
+      return;
+    }
+    if (typeof node.classList.contains === 'function' && node.classList.contains(nextClass)) {
+      return;
+    }
+    node.classList.remove(...classNames);
+    node.classList.add(nextClass);
+  }
+
+  function teamMarkerPosition(team, index) {
+    const location = LOCATIONS[team.location] || LOCATIONS.base;
+    const offsets = [[-3, -4], [0, -5], [3, -4], [-2, 4], [2, 4]];
+    const offset = offsets[index % offsets.length];
+    return {
+      x: Math.max(5, Math.min(95, location.x + offset[0])),
+      y: Math.max(8, Math.min(90, location.y + offset[1]))
+    };
+  }
+
+  function renderMap() {
+    const structureKey = `${Object.keys(SCP_REGISTRY).join(',')}|${game.teams.map((team) => team.id).join(',')}`;
+    if (structureKey !== mapStructureKey) {
+      mapStructureKey = structureKey;
+      const base = LOCATIONS.base;
+      const routes = Object.entries(SCP_REGISTRY).map(([scpId, scp]) => {
+        const location = LOCATIONS[scp.location];
+        return `<line data-map-route="${scpId}" x1="${base.x}" y1="${base.y}" x2="${location.x}" y2="${location.y}" />`;
+      }).join('');
+      const locationLabels = Object.entries(LOCATIONS)
+        .filter(([, location]) => location.kind !== 'scp')
+        .map(([, location]) => `<div class="map-location-label ${location.kind}" style="left:${location.x}%;top:${location.y + 8}%">${escapeHtml(location.name)}</div>`)
+        .join('');
+      const nodes = Object.entries(SCP_REGISTRY).map(([scpId, scp]) => {
+        const location = LOCATIONS[scp.location];
+        const alignLeft = location.x > 58 ? ' align-left' : '';
+        return `<button type="button" class="map-scp-node status-contained${alignLeft}" data-map-scp="${scpId}" style="left:${location.x}%;top:${location.y}%" aria-pressed="false" aria-label="${scpId}, ${escapeHtml(scp.name)}, ${escapeHtml(location.name)}"><span class="map-node-dot" aria-hidden="true"></span><span class="map-node-label"><strong>${scpId}</strong><small>${escapeHtml(location.name)}</small><small class="map-node-scientist">${escapeHtml(scp.scientist)}</small><em data-map-status-for="${scpId}">Содержится</em></span></button>`;
+      }).join('');
+      const teamMarkers = game.teams.map((team, index) => {
+        const position = teamMarkerPosition(team, index);
+        const number = team.id.split('-')[1] || index + 1;
+        const locationName = LOCATIONS[team.location]?.name || LOCATIONS.base.name;
+        return `<div class="map-team-marker ${team.status}" data-map-team="${team.id}" tabindex="0" role="img" aria-label="${escapeHtml(team.name)}, ${escapeHtml(locationName)}" style="left:${position.x}%;top:${position.y}%"><span class="map-team-badge">${number}</span><span class="map-team-label">${escapeHtml(team.name)}<small data-map-team-location="${team.id}">${escapeHtml(locationName)}</small></span></div>`;
+      }).join('');
+      setHtml(elements.mapObjects, `<svg class="map-dynamic-routes" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${routes}</svg>${locationLabels}${nodes}${teamMarkers}`);
+    }
+    for (const [scpId, scp] of Object.entries(SCP_REGISTRY)) {
+      const status = game.getScpStatus(scpId);
+      const node = mapQuery(`[data-map-scp="${scpId}"]`);
+      if (node) {
+        setExclusiveClass(node, ['status-contained', 'status-queued', 'status-assigned', 'status-incident'], `status-${status}`);
+        if (node.classList) {
+          node.classList.toggle('selected', selectedScpId === scpId);
+        }
+        if (typeof node.setAttribute === 'function') {
+          node.setAttribute('aria-pressed', String(selectedScpId === scpId));
+          node.setAttribute('aria-label', `${scpId}, ${scp.name}, ${LOCATIONS[scp.location].name}, ${statusLabel(status)}`);
+        }
+      }
+      setMapText(`[data-map-status-for="${scpId}"]`, statusLabel(status));
+      const route = mapQuery(`[data-map-route="${scpId}"]`);
+      setExclusiveClass(route, ['status-contained', 'status-queued', 'status-assigned', 'status-incident'], `status-${status}`);
+    }
+    game.teams.forEach((team, index) => {
+      const position = teamMarkerPosition(team, index);
+      const marker = mapQuery(`[data-map-team="${team.id}"]`);
+      const locationName = LOCATIONS[team.location]?.name || LOCATIONS.base.name;
+      if (marker) {
+        if (marker.style) {
+          marker.style.left = `${position.x}%`;
+          marker.style.top = `${position.y}%`;
+        }
+        setExclusiveClass(marker, ['free', 'busy', 'injured'], team.status);
+        if (typeof marker.setAttribute === 'function') {
+          marker.setAttribute('aria-label', `${team.name}, ${locationName}`);
+        }
+      }
+      setMapText(`[data-map-team-location="${team.id}"]`, locationName);
+    });
+  }
+
+  function renderMapInfo() {
+    const scp = SCP_REGISTRY[selectedScpId];
+    if (!scp) {
+      setHtml(elements.mapInfo, '<p class="empty">Нажмите на объект на карте, чтобы открыть его досье.</p>');
+      return;
+    }
+    const location = LOCATIONS[scp.location];
+    const status = game.getScpStatus(selectedScpId);
+    const activeCall = game.getActiveCall(selectedScpId);
+    const assignedTeam = activeCall?.status === 'assigned' && activeCall.assignedTeamId
+      ? game.teams.find((team) => team.id === activeCall.assignedTeamId)
+      : null;
+    const action = activeCall
+      ? `<button type="button" class="text-button" data-map-open-call="${activeCall.id}">Открыть вызов ${activeCall.id}</button>`
+      : `<button type="button" class="text-button" data-map-add-call="${selectedScpId}" ${game.gameOver ? 'disabled' : ''}>Добавить рутинный вызов</button>`;
+    const assignment = assignedTeam
+      ? `<div class="requirements"><strong>На объекте:</strong> ${escapeHtml(assignedTeam.name)} · ${escapeHtml(LOCATIONS[assignedTeam.location]?.name || location.name)}</div>`
+      : '';
+    setHtml(elements.mapInfo, `<div class="detail-header"><div><p class="eyebrow">ОБЪЕКТ // ${statusLabel(status)}</p><h3>${selectedScpId} · ${escapeHtml(scp.name)}</h3></div><span class="badge ${status}">${statusLabel(status)}</span></div><div class="map-info-grid"><div><strong>Локация:</strong> ${escapeHtml(location.name)}</div><div><strong>Ответственный:</strong> ${escapeHtml(scp.scientist)}</div></div><p class="map-info-lore">${escapeHtml(scp.lore)}</p><p class="detail-conditions">${escapeHtml(scp.conditions)}</p>${assignment}<div class="map-info-actions">${action}<span>Выберите другой узел на схеме</span></div>`);
+  }
+
+  function selectScp(scpId) {
+    if (!SCP_REGISTRY[scpId]) {
+      return;
+    }
+    selectedScpId = scpId;
+    const activeCall = game.getActiveCall(scpId);
+    selectedCallId = activeCall ? activeCall.id : null;
+    render();
   }
 
   function renderLog() {
@@ -350,6 +485,8 @@
   function render() {
     renderStats();
     renderGuide();
+    renderMap();
+    renderMapInfo();
     renderCalls();
     renderCallDetail();
     renderTeams();
@@ -361,6 +498,10 @@
 
   function selectCall(callId, focus = false) {
     selectedCallId = callId;
+    const call = game.calls.find((item) => item.id === callId);
+    if (call) {
+      selectedScpId = call.scpId;
+    }
     render();
     if (focus && typeof elements.calls.querySelector === 'function') {
       const card = elements.calls.querySelector(`[data-call-id="${callId}"]`);
@@ -413,6 +554,33 @@
     }
     event.preventDefault();
     selectCall(card.dataset.callId, true);
+  });
+
+  elements.mapObjects.addEventListener('click', (event) => {
+    const node = event.target.closest('[data-map-scp]');
+    if (node) {
+      selectScp(node.dataset.mapScp);
+    }
+  });
+
+  elements.mapInfo.addEventListener('click', (event) => {
+    const addButton = event.target.closest('[data-map-add-call]');
+    if (addButton) {
+      const scpId = addButton.dataset.mapAddCall;
+      const result = game.addCall(scpId, 'routine');
+      if (result.ok) {
+        selectCall(result.call.id);
+        showMessage(`Добавлен рутинный вызов ${scpId}.`);
+      } else {
+        showMessage(result.error, true);
+        render();
+      }
+      return;
+    }
+    const openButton = event.target.closest('[data-map-open-call]');
+    if (openButton) {
+      selectCall(openButton.dataset.mapOpenCall);
+    }
   });
 
   elements.callDetail.addEventListener('change', (event) => {
@@ -493,16 +661,14 @@
   });
 
   elements.newCall.addEventListener('click', () => {
-    const scpIds = Object.keys(SCP_REGISTRY);
-    const types = Object.keys(CALL_TYPES);
-    const scpId = scpIds[Math.floor(Math.random() * scpIds.length)];
-    const type = types[Math.floor(Math.random() * types.length)];
-    const result = game.addCall(scpId, type);
+    const result = game.spawnCall();
     if (result.ok) {
-      selectedCallId = result.call.id;
+      selectCall(result.call.id);
+      showMessage(`Добавлен вызов ${result.call.scpId}.`);
+    } else {
+      showMessage(result.error, true);
+      render();
     }
-    showMessage(`Добавлен вызов ${scpId}.`);
-    render();
   });
 
   elements.repair.addEventListener('click', () => {

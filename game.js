@@ -21,22 +21,64 @@
     standard: 'Стандартный обход'
   };
 
+  const LOCATIONS = {
+    base: { name: 'Диспетчерская Site-31', x: 12, y: 78, kind: 'base' },
+    workshop: { name: 'Мастерская', x: 27, y: 78, kind: 'workshop' },
+    'containment-a': { name: 'Зал A-01', x: 47, y: 53, kind: 'scp' },
+    'lab-b': { name: 'Лаборатория Б-04', x: 67.5, y: 78, kind: 'scp' },
+    'hangar-c': { name: 'Ангар C-07', x: 82, y: 20, kind: 'scp' },
+    'archive-d': { name: 'Архив D-02', x: 26, y: 30, kind: 'scp' },
+    'reactor-e': { name: 'Реактор E-03', x: 72, y: 48, kind: 'scp' }
+  };
+
   const SCP_REGISTRY = {
     'SCP-173': {
       title: 'SCP-173',
+      name: 'Зеркальный страж',
+      location: 'containment-a',
+      scientist: 'Др. А. Ветров',
+      lore: 'Статуя повторяет движения наблюдателя. Зеркальный барьер удерживает не только отражение, но и память комнаты.',
       conditions: 'Держать за стеклом, не смотреть в лицо, исключить доступ к зеркалам.',
       procedure: 'mirror',
       profile: 'containment'
     },
     'SCP-096': {
       title: 'SCP-096',
+      name: 'Тихий гость',
+      location: 'lab-b',
+      scientist: 'Др. М. Соколова',
+      lore: 'Реагирует на взгляд. Наблюдение ведётся через звукоизолированное стекло, а приближение возможно только с сопровождением.',
       conditions: 'Не встречаться взглядом, не приближаться без сопровождения учёных.',
       procedure: 'quiet',
       profile: 'science'
     },
     'SCP-682': {
       title: 'SCP-682',
+      name: 'Ржавый титан',
+      location: 'hangar-c',
+      scientist: 'Инж. Р. Орлов',
+      lore: 'Огромный организм в усиленном ангаре. Температурный контур и изолированная клетка держат его на расстоянии.',
       conditions: 'Изолировать в усиленной клетке, контролировать температурный режим.',
+      procedure: 'isolation',
+      profile: 'engineering'
+    },
+    'SCP-391': {
+      title: 'SCP-391',
+      name: 'Эхо архива',
+      location: 'archive-d',
+      scientist: 'Др. Л. Миронова',
+      lore: 'Записывает голоса пустых коридоров и воспроизводит их через динамики. После каждого сеанса архив закрывают на повторное прослушивание.',
+      conditions: 'Отключить динамики, проверить записи и не отвечать на голоса из архива.',
+      procedure: 'standard',
+      profile: 'science'
+    },
+    'SCP-512': {
+      title: 'SCP-512',
+      name: 'Холодный контур',
+      location: 'reactor-e',
+      scientist: 'Инж. Н. Волкова',
+      lore: 'Аномалия живёт в температурном контуре реактора. Каждое включение обогрева вызывает новый отклик в системе охлаждения.',
+      conditions: 'Поддерживать холодный контур, проверять клапаны и не включать обогрев без разрешения.',
       procedure: 'isolation',
       profile: 'engineering'
     }
@@ -80,13 +122,43 @@
         status: 'free',
         fatigue: 0,
         task: null,
-        injuryTicks: 0
+        injuryTicks: 0,
+        location: 'base'
       }));
+    }
+
+    getActiveCalls(scpId) {
+      return this.calls.filter((call) => (
+        ['queued', 'assigned', 'incident'].includes(call.status)
+        && (!scpId || call.scpId === scpId)
+      ));
+    }
+
+    getActiveCall(scpId) {
+      const calls = this.getActiveCalls(scpId);
+      return calls.length > 0 ? calls[calls.length - 1] : null;
+    }
+
+    getScpStatus(scpId) {
+      const calls = this.getActiveCalls(scpId);
+      if (calls.some((call) => call.status === 'incident')) {
+        return 'incident';
+      }
+      if (calls.some((call) => call.status === 'assigned')) {
+        return 'assigned';
+      }
+      if (calls.some((call) => call.status === 'queued')) {
+        return 'queued';
+      }
+      return 'contained';
     }
 
     addCall(scpId, type = 'routine') {
       if (!SCP_REGISTRY[scpId] || !CALL_TYPES[type]) {
         return { ok: false, error: 'Неизвестная SCP или тип вызова' };
+      }
+      if (this.getActiveCall(scpId)) {
+        return { ok: false, error: `${scpId} уже имеет активный вызов` };
       }
       const scp = SCP_REGISTRY[scpId];
       const callType = CALL_TYPES[type];
@@ -152,11 +224,13 @@
       }
       const chance = this.getSuccessChance(call.id, team.id);
       const duration = 5 + Math.floor(this.random() * 11);
+      const location = SCP_REGISTRY[call.scpId].location;
       call.status = 'assigned';
       call.assignedTeamId = team.id;
       team.status = 'busy';
-      team.task = { type: 'mission', callId: call.id, remaining: duration, chance };
-      this.log.push(`[${this.tickCount}] ${team.name} назначен на ${call.scpId}, шанс ${chance}%`);
+      team.location = location;
+      team.task = { type: 'mission', callId: call.id, remaining: duration, chance, location };
+      this.log.push(`[${this.tickCount}] ${team.name} выехал в ${LOCATIONS[location].name}: ${call.scpId}, шанс ${chance}%`);
       return { ok: true, chance, duration };
     }
 
@@ -201,8 +275,9 @@
       }
       this.budget -= 150;
       engineer.status = 'busy';
-      engineer.task = { type: 'repair', remaining: 10 };
-      this.log.push(`[${this.tickCount}] Инженеры начали ремонт объекта`);
+      engineer.location = 'workshop';
+      engineer.task = { type: 'repair', remaining: 10, location: 'workshop' };
+      this.log.push(`[${this.tickCount}] Инженеры выехали в мастерскую для ремонта объекта`);
       return { ok: true };
     }
 
@@ -210,6 +285,7 @@
       const task = team.task;
       team.task = null;
       team.status = 'free';
+      team.location = 'base';
       if (task.type === 'repair') {
         this.integrity = clamp(this.integrity + 20, 0, 100);
         this.log.push(`[${this.tickCount}] Ремонт завершён, integrity ${this.integrity}%`);
@@ -239,11 +315,14 @@
     }
 
     spawnCall() {
-      const scpIds = Object.keys(SCP_REGISTRY);
+      const scpIds = Object.keys(SCP_REGISTRY).filter((scpId) => !this.getActiveCall(scpId));
+      if (scpIds.length === 0) {
+        return { ok: false, error: 'Все объекты уже имеют активные вызовы' };
+      }
       const types = Object.keys(CALL_TYPES);
-      const scpId = scpIds[Math.floor(this.random() * scpIds.length)];
-      const type = types[Math.floor(this.random() * types.length)];
-      this.addCall(scpId, type);
+      const scpIndex = Math.min(scpIds.length - 1, Math.floor(this.random() * scpIds.length));
+      const typeIndex = Math.min(types.length - 1, Math.floor(this.random() * types.length));
+      return this.addCall(scpIds[scpIndex], types[typeIndex]);
     }
 
     tick() {
@@ -264,6 +343,7 @@
           team.injuryTicks -= 1;
           if (team.injuryTicks <= 0) {
             team.status = 'free';
+            team.location = 'base';
             team.reliability = Math.max(50, team.reliability - 5);
             this.log.push(`[${this.tickCount}] ${team.name} вернулся в строй`);
           }
@@ -302,5 +382,5 @@
     }
   }
 
-  return { DispatchGame, PROFILES, PROCEDURES, SCP_REGISTRY, CALL_TYPES };
+  return { DispatchGame, PROFILES, PROCEDURES, LOCATIONS, SCP_REGISTRY, CALL_TYPES };
 });
